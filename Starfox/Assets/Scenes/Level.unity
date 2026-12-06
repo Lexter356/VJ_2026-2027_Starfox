@@ -1748,6 +1748,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlayerWeapons
   laserPrefab: {fileID: 7046865056580249892, guid: c18a6f4d766148640964a41ea92befca, type: 3}
+  bombPrefab: {fileID: 3307964085008142436, guid: 20cdbcb3d324d7a4e811a6d9d114f2fa, type: 3}
+  bombs: 3
   firePoint: {fileID: 934593108}
   fireDelay: 0.15
 --- !u!1660057539 &9223372036854775807

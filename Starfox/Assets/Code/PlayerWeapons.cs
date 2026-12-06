@@ -5,6 +5,8 @@ public class PlayerWeapons : MonoBehaviour
 {
     // The laser prefab to instantiate when firing
     public GameObject laserPrefab;
+    public GameObject bombPrefab;
+    public int bombs = 3;
     // The point from which the laser will be fired
     public Transform firePoint;
     public float fireDelay = 0.5f;
@@ -25,6 +27,13 @@ public class PlayerWeapons : MonoBehaviour
             // Instantiate the laser prefab at the fire point's position and rotation
             Instantiate(laserPrefab, firePoint.position, firePoint.rotation);
             nextFireTime = Time.time + fireDelay;
+        }
+
+        if(Mouse.current.rightButton.wasPressedThisFrame && bombs > 0)
+        {
+            // Instantiate the bomb prefab at the fire point's position and rotation
+            Instantiate(bombPrefab, firePoint.position, firePoint.rotation);
+            bombs--;
         }
     }
 }

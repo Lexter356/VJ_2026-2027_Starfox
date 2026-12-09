@@ -1,5 +1,6 @@
 using UnityEngine;
 using UnityEngine.InputSystem;
+using UnityEngine.SceneManagement;
 
 public class GameManager : MonoBehaviour
 {
@@ -42,6 +43,11 @@ public class GameManager : MonoBehaviour
         if(Keyboard.current.kKey.wasPressedThisFrame)
         {
             Respawn();
+        }
+
+        if(Keyboard.current.escapeKey.wasPressedThisFrame)
+        {
+            SceneManager.LoadScene("MainMenu");
         }
     }
 

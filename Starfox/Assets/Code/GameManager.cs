@@ -6,8 +6,29 @@ public class GameManager : MonoBehaviour
 {
     public Transform rail;
     public Transform player;
+    // Chechpoints
     public Transform[] points;
     int lastCheckpoint = 0;
+    // Player lives
+    public int lives = 3;
+    public Health playerHealth;
+
+    public void PlayerDied()
+    {
+        lives--;
+        Debug.Log("Player died! Lives remaining: " + lives);
+        if(lives > 0)
+        {
+            Respawn();
+            playerHealth.ResetHealth();
+        }
+        else
+        {
+            Debug.Log("Game Over!");
+            SceneManager.LoadScene("MainMenu");
+        }
+    }
+
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
     {
@@ -42,7 +63,7 @@ public class GameManager : MonoBehaviour
 
         if(Keyboard.current.kKey.wasPressedThisFrame)
         {
-            Respawn();
+            playerHealth.TakeDamage(25);
         }
 
         if(Keyboard.current.escapeKey.wasPressedThisFrame)

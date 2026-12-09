@@ -1,0 +1,56 @@
+using UnityEngine;
+using UnityEngine.Events;
+
+public class Health : MonoBehaviour
+{
+    public int maxHealth = 100;
+    int currentHealth = 0;
+    public float hitCooldown = 0.5f;
+    float invulnerableUntil = 0.0f;
+    bool dead = false;
+    BarrelRoll barrelRoll;
+    public UnityEvent onDeath;
+
+    public void TakeDamage(int damage)
+    {
+        if (Time.time < invulnerableUntil || dead || (barrelRoll != null && barrelRoll.isRolling)) return;
+        currentHealth -= damage;
+        Debug.Log(gameObject.name + " took damage. Damage taken: " + damage + ". Current health: " + currentHealth);
+        invulnerableUntil = Time.time + hitCooldown;
+        if (currentHealth <= 0)
+        {
+            Die();
+        }
+    }
+
+    public void Heal(int amount)
+    {
+        if (dead) return;
+        currentHealth = Mathf.Min(currentHealth + amount, maxHealth);
+    }
+
+    public void ResetHealth()
+    {
+        currentHealth = maxHealth;
+        dead = false;
+    }
+
+    void Die()
+    {
+        dead = true;
+        onDeath.Invoke();
+    }
+
+    // Start is called once before the first execution of Update after the MonoBehaviour is created
+    void Start()
+    {
+        barrelRoll = GetComponent<BarrelRoll>();
+        currentHealth = maxHealth;
+    }
+
+    // Update is called once per frame
+    void Update()
+    {
+        
+    }
+}

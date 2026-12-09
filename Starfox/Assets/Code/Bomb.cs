@@ -8,6 +8,7 @@ public class Bomb : MonoBehaviour
     public GameObject explosionPrefab;
     bool exploded = false;
     float timer = 0.0f;
+    
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
     {

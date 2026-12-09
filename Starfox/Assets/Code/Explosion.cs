@@ -4,12 +4,14 @@ public class Explosion : MonoBehaviour
 {
     public float duration = 0.4f;
     float growSpeed = 0.0f;
+    
     public void Setup(float radius)
     {
         float diameter = radius * 2;
         float startingSize = transform.localScale.x;
         growSpeed = (diameter - startingSize) / duration;
     }
+
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
     {

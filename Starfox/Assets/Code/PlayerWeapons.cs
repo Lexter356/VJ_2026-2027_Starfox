@@ -9,7 +9,7 @@ public class PlayerWeapons : MonoBehaviour
     public int bombs = 3;
     // The point from which the laser will be fired
     public Transform firePoint;
-    public float fireDelay = 0.5f;
+    public float fireDelay = 0.15f;
     float nextFireTime = 0f;
 
     // Start is called once before the first execution of Update after the MonoBehaviour is created

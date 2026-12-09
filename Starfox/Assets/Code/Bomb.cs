@@ -27,9 +27,14 @@ public class Bomb : MonoBehaviour
 
     void Explode()
     {
+        // Prevent multiple explosions
         if (exploded) return;
         exploded = true;
-        Instantiate(explosionPrefab, transform.position, Quaternion.identity);
+        // Instantiate the explosion prefab at the bomb's position with no rotation
+        GameObject explosion = Instantiate(explosionPrefab, transform.position, Quaternion.identity);
+        // Set up the explosion
+        explosion.GetComponent<Explosion>().Setup(radius);
+        // Destroy the bomb and log the names of all colliders within the explosion radius
         Collider[] colliders = Physics.OverlapSphere(transform.position, radius);
         foreach(Collider collider in colliders) Debug.Log(collider.name);
         Destroy(gameObject);

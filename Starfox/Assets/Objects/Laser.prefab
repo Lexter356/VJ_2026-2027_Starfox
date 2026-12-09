@@ -14,7 +14,7 @@ GameObject:
   - component: {fileID: 445380393659306012}
   - component: {fileID: 8405946790993170086}
   - component: {fileID: 3015534428538031554}
-  m_Layer: 0
+  m_Layer: 6
   m_Name: Laser
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -153,3 +153,4 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 340e1f0b601c605498f42340963c3d37, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Laser
+  speed: 150

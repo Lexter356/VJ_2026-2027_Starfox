@@ -1,4 +1,5 @@
 using UnityEngine;
+using System.Collections.Generic;
 
 public class Bomb : MonoBehaviour
 {
@@ -38,6 +39,8 @@ public class Bomb : MonoBehaviour
         GameObject explosion = Instantiate(explosionPrefab, transform.position, Quaternion.identity);
         // Set up the explosion
         explosion.GetComponent<Explosion>().Setup(radius);
+        // Health components already damaged by this explosion, so an enemy with several colliders is only hit once
+        List<Health> damaged = new List<Health>();
         // Get all colliders within the explosion radius
         Collider[] colliders = Physics.OverlapSphere(transform.position, radius, hitLayers);
         // Apply damage to all objects with a Health component within the explosion radius
@@ -45,9 +48,10 @@ public class Bomb : MonoBehaviour
         {
             // Apply damage to the other object
             Health health = collider.GetComponentInParent<Health>();
-            if(health != null)
+            if(health != null && !damaged.Contains(health))
             {
                 health.TakeDamage(damage);
+                damaged.Add(health);
             }
         }
         Destroy(gameObject);

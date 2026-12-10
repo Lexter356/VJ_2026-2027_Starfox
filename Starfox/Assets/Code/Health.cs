@@ -10,6 +10,7 @@ public class Health : MonoBehaviour
     bool dead = false;
     BarrelRoll barrelRoll;
     public UnityEvent onDeath;
+    public float respawnInvulnerability = 0f;
 
     public void TakeDamage(int damage)
     {
@@ -33,6 +34,7 @@ public class Health : MonoBehaviour
     {
         currentHealth = maxHealth;
         dead = false;
+        invulnerableUntil = Time.time + respawnInvulnerability;
     }
 
     void Die()

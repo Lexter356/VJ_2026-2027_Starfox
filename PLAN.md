@@ -62,7 +62,7 @@ Status: ✅ done · 🔄 in progress · ⬜ to do. Updated 2026-12-10.
 |---|---|---|---|
 | **1. Core flight** | ✅ RailMover, PlayerController (WASD + tilt), PlayerAim, crosshair | ⬜ Greybox level (cubes) 0–2 min, ⬜ Trello board | ✅ Fly the rail with WASD + mouse aim |
 | **2. Combat** | ✅ PlayerWeapons (laser + bomb + explosion), ✅ BarrelRoll, ✅ shot layers, ✅ **Health** *(moved from Daiwei)*, ✅ lasers/bombs call `TakeDamage`, ✅ **Turret** enemy + enemy bullets *(moved from Daiwei)* | ⬜ 2 more enemy types (e.g. Swooper, Kamikaze) — ✅ Turret done by Jun Zhe | Shoot and kill 2 enemy types, take damage |
-| **3. Game loop** | ✅ GameManager, ✅ checkpoints, ✅ cheat keys 0–3, ✅ Health, lives, respawn on death, game over, ✅ key 0 reloads the scene, ⬜ on respawn / keys 1–3: revive enemies placed after that checkpoint | ⬜ 3rd enemy, ⬜ pickups (3), ⬜ hazards/obstacles | Lose life → respawn at checkpoint; game over → menu |
+| **3. Game loop** | ✅ GameManager, ✅ checkpoints, ✅ cheat keys 0–3, ✅ Health, lives, respawn on death, game over, ✅ key 0 reloads the scene, ✅ on respawn / keys 1–3: revive enemies after the checkpoint, reset bombs | ⬜ 3rd enemy, ⬜ pickups (3), ⬜ hazards/obstacles | Lose life → respawn at checkpoint; game over → menu |
 | **4. Boss + UI** | ⬜ Boss, ✅ MainMenu, ✅ Credits, ✅ ESC → menu *(moved from Daiwei)* | ⬜ HUD (shield, lives, bombs) | Full run start → boss → win |
 | **5. Art & feel** | ⬜ Particles (explosions, hits, pickups), camera shake, death/respawn transitions, checkpoint rings | ⬜ Models (Blockbench/MagicaVoxel), skybox, music + SFX | No entity "just disappears" |
 | **6. Ship it** | ⬜ Bug hunt, build, demo.avi (OBS + HandBrake ≤150 MB) | ⬜ Memòria | Zip ready |
@@ -70,8 +70,9 @@ Status: ✅ done · 🔄 in progress · ⬜ to do. Updated 2026-12-10.
 **Interfaces agreed between us** (so our scripts fit together):
 - `Health` (on the player and on every enemy): `TakeDamage(int amount)`, `Heal(int amount)`, `ResetHealth()`, and an `onDeath` event set in the Inspector. Ignores damage while the object's `BarrelRoll.isRolling` is true.
 - `GameManager`: `PlayerDied()` (called by the player's `onDeath`), `TeleportTo(index)`, `Respawn()`.
+- **On respawn** (death or keys 1–3): health full, 2 s invulnerability, bombs back to `startBombs` (3), laser upgrade lost (PDF rule), enemies after the checkpoint revived, enemy bullets removed. Key 0 reloads the whole scene. `PlayerWeapons.ResetWeapons()` is where weapon resets go.
 - Layers: `Player` (ship), `PlayerShots` (lasers, bombs), `Enemy` (enemies), `EnemyShots` (enemy bullets). Shots never hit their own side or each other. Bombs only damage `Default` + `Enemy`.
-- Enemies: root object on layer `Enemy` with `Health` (its `onDeath` → the enemy's own `Die()`), find the player with `GameObject.FindWithTag("Player")`, die with an explosion + `SetActive(false)` (not `Destroy`, so checkpoints can revive them). Enemy bullets: `EnemyBullet` prefab on `EnemyShots`.
+- Enemies: root object on layer `Enemy` with `Health` (its `onDeath` → the enemy's own `Die()`), find the player with `GameObject.FindWithTag("Player")`, die with an explosion + `SetActive(false)` (not `Destroy`, so checkpoints can revive them). Every enemy goes inside the `Enemies` object in the scene; reset any state (e.g. starting position) in `OnEnable()`, which runs each time it's revived. Enemy bullets: `EnemyBullet` prefab on `EnemyShots`.
 
 **Keep evidence for the report as you go:** Trello screenshots per sprint, weekly meeting notes
 (date, decisions, who does what), git log graph, Gantt chart.

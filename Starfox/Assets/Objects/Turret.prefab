@@ -308,7 +308,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Health
   maxHealth: 30
-  hitCooldown: 0.5
+  hitCooldown: 0
   onDeath:
     m_PersistentCalls:
       m_Calls:
@@ -324,6 +324,7 @@ MonoBehaviour:
           m_StringArgument: 
           m_BoolArgument: 0
         m_CallState: 2
+  respawnInvulnerability: 0
 --- !u!114 &-8034690418769390741
 MonoBehaviour:
   m_ObjectHideFlags: 0

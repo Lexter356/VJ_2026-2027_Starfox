@@ -6,16 +6,22 @@ public class PlayerWeapons : MonoBehaviour
     // The laser prefab to instantiate when firing
     public GameObject laserPrefab;
     public GameObject bombPrefab;
-    public int bombs = 3;
+    public int startBombs = 3;
     // The point from which the laser will be fired
     public Transform firePoint;
     public float fireDelay = 0.15f;
     float nextFireTime = 0f;
+    int bombs = 0;
+
+    public void ResetWeapons()
+    {
+        bombs = startBombs;
+    }
 
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
     {
-        
+        bombs = startBombs;
     }
 
     // Update is called once per frame

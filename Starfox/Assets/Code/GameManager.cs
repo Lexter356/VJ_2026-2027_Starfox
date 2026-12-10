@@ -6,12 +6,13 @@ public class GameManager : MonoBehaviour
 {
     public Transform rail;
     public Transform player;
-    // Chechpoints
+    // Checkpoints
     public Transform[] points;
     int lastCheckpoint = 0;
-    // Player lives
     public int lives = 3;
     public Health playerHealth;
+    public Transform enemies;
+    public PlayerWeapons playerWeapons;
 
     public void PlayerDied()
     {
@@ -75,10 +76,35 @@ public class GameManager : MonoBehaviour
     // Teleports the player and rail to the specified checkpoint index (0 to 2)
     void TeleportTo(int index)
     {
+        // Teleport the rail and player to the specified checkpoint index
         if(index < 0 || index >= points.Length) return;
         rail.position = new Vector3(0f, 0f, points[index].position.z);
         player.localPosition = Vector3.zero;
         lastCheckpoint = Mathf.Min(index, 2);
+
+        // Reset enemies that are ahead of the checkpoint
+        foreach(Transform enemy in enemies)
+        {
+            if(enemy.position.z > points[index].position.z)
+            {
+                enemy.gameObject.SetActive(true);
+                Health enemyHealth = enemy.GetComponent<Health>();
+                if(enemyHealth != null)
+                {
+                    enemyHealth.ResetHealth();
+                }
+            }
+        }
+
+        // Destroy all enemy bullets in the scene
+        EnemyBullet[] bullets = FindObjectsByType<EnemyBullet>(FindObjectsSortMode.None);
+        foreach(EnemyBullet bullet in bullets)
+        {
+            Destroy(bullet.gameObject);
+        }
+
+        // Reset the player's weapons
+        playerWeapons.ResetWeapons();
     }
 
     // Respawns the player at the last checkpoint

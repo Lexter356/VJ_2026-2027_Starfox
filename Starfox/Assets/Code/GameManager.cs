@@ -1,6 +1,7 @@
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.SceneManagement;
+using System.Collections.Generic;
 
 public class GameManager : MonoBehaviour
 {
@@ -13,6 +14,7 @@ public class GameManager : MonoBehaviour
     public Health playerHealth;
     public Transform enemies;
     public PlayerWeapons playerWeapons;
+    List<float> enemyStartZ = new List<float>();
 
     public void PlayerDied()
     {
@@ -21,7 +23,6 @@ public class GameManager : MonoBehaviour
         if(lives > 0)
         {
             Respawn();
-            playerHealth.ResetHealth();
         }
         else
         {
@@ -33,7 +34,10 @@ public class GameManager : MonoBehaviour
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
     {
-        
+        for(int i = 0; i < enemies.childCount; i++)
+        {
+            enemyStartZ.Add(enemies.GetChild(i).position.z);
+        }
     }
 
     // Update is called once per frame
@@ -83,10 +87,12 @@ public class GameManager : MonoBehaviour
         lastCheckpoint = Mathf.Min(index, 2);
 
         // Reset enemies that are ahead of the checkpoint
-        foreach(Transform enemy in enemies)
+        for(int i = 0; i < enemies.childCount; i++)
         {
-            if(enemy.position.z > points[index].position.z)
+            Transform enemy = enemies.GetChild(i);
+            if(enemyStartZ[i] > points[index].position.z)
             {
+                enemy.gameObject.SetActive(false);
                 enemy.gameObject.SetActive(true);
                 Health enemyHealth = enemy.GetComponent<Health>();
                 if(enemyHealth != null)
@@ -94,6 +100,7 @@ public class GameManager : MonoBehaviour
                     enemyHealth.ResetHealth();
                 }
             }
+
         }
 
         // Destroy all enemy bullets in the scene
@@ -105,6 +112,7 @@ public class GameManager : MonoBehaviour
 
         // Reset the player's weapons
         playerWeapons.ResetWeapons();
+        playerHealth.ResetHealth();
     }
 
     // Respawns the player at the last checkpoint

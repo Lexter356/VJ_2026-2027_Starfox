@@ -61,7 +61,7 @@ Status: ✅ done · 🔄 in progress · ⬜ to do. Updated 2026-12-10.
 | Sprint | Jun Zhe | Daiwei | Done when… |
 |---|---|---|---|
 | **1. Core flight** | ✅ RailMover, PlayerController (WASD + tilt), PlayerAim, crosshair | ⬜ Greybox level (cubes) 0–2 min, ⬜ Trello board | ✅ Fly the rail with WASD + mouse aim |
-| **2. Combat** | ✅ PlayerWeapons (laser + bomb + explosion), ✅ BarrelRoll, ✅ shot layers, ✅ **Health** *(moved from Daiwei)*, ✅ lasers/bombs call `TakeDamage`, ✅ **Turret** enemy + enemy bullets *(moved from Daiwei)* | ⬜ 2 more enemy types (e.g. Swooper, Kamikaze) — ✅ Turret done by Jun Zhe | Shoot and kill 2 enemy types, take damage |
+| **2. Combat** | ✅ PlayerWeapons (laser + bomb + explosion), ✅ BarrelRoll, ✅ shot layers, ✅ **Health** *(moved from Daiwei)*, ✅ lasers/bombs call `TakeDamage`, ✅ **Turret** enemy + enemy bullets *(moved from Daiwei)* | 🔄 **Swooper** (weaving fighter) *(Jun Zhe)*, ⬜ 1 more enemy type (e.g. Kamikaze) — ✅ Turret done by Jun Zhe | Shoot and kill 2 enemy types, take damage |
 | **3. Game loop** | ✅ GameManager, ✅ checkpoints, ✅ cheat keys 0–3, ✅ Health, lives, respawn on death, game over, ✅ key 0 reloads the scene, ✅ on respawn / keys 1–3: revive enemies after the checkpoint, reset bombs | ⬜ 3rd enemy, ⬜ pickups (3), ⬜ hazards/obstacles | Lose life → respawn at checkpoint; game over → menu |
 | **4. Boss + UI** | 🔄 Boss (rail stops, 2 phases, victory → credits), ✅ MainMenu, ✅ Credits, ✅ ESC → menu *(moved from Daiwei)* | ✅ HUD (shield, lives, bombs) *(done by Jun Zhe)* | Full run start → boss → win |
 | **5. Art & feel** | ⬜ Particles (explosions, hits, pickups), camera shake, death/respawn transitions, checkpoint rings | ⬜ Models (Blockbench/MagicaVoxel), skybox, music + SFX | No entity "just disappears" |

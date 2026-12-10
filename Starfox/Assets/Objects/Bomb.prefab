@@ -160,4 +160,4 @@ MonoBehaviour:
   damage: 40
   hitLayers:
     serializedVersion: 2
-    m_Bits: 1
+    m_Bits: 257

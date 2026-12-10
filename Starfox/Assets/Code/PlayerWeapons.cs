@@ -18,6 +18,11 @@ public class PlayerWeapons : MonoBehaviour
         bombs = startBombs;
     }
 
+    public int GetBombs()
+    {
+        return bombs;
+    }
+
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
     {

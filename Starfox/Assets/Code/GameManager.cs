@@ -97,7 +97,7 @@ public class GameManager : MonoBehaviour
         }
 
         // Destroy all enemy bullets in the scene
-        EnemyBullet[] bullets = FindObjectsByType<EnemyBullet>(FindObjectsSortMode.None);
+        EnemyBullet[] bullets = FindObjectsByType<EnemyBullet>();
         foreach(EnemyBullet bullet in bullets)
         {
             Destroy(bullet.gameObject);

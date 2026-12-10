@@ -43,6 +43,11 @@ public class Health : MonoBehaviour
         onDeath.Invoke();
     }
 
+    public float GetHealthFraction()
+    {
+        return (float)currentHealth / (float)maxHealth;
+    }
+
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
     {

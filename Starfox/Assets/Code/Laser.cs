@@ -3,6 +3,7 @@ using UnityEngine;
 public class Laser : MonoBehaviour
 {
     public float speed = 150.0f;
+    public int damage = 10;
 
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
@@ -20,6 +21,12 @@ public class Laser : MonoBehaviour
 
     private void OnTriggerEnter(Collider other)
     {
+        // Apply damage to the other object
+        Health health = other.GetComponentInParent<Health>();
+        if(health != null)
+        {
+            health.TakeDamage(damage);
+        }
         // Destroy the laser
         Destroy(gameObject);
     }

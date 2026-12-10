@@ -46,7 +46,7 @@ public class GameManager : MonoBehaviour
 
         if(Keyboard.current.digit0Key.wasPressedThisFrame)
         {
-            TeleportTo(0);
+            SceneManager.LoadScene(SceneManager.GetActiveScene().name);
         }
         else if(Keyboard.current.digit1Key.wasPressedThisFrame)
         {

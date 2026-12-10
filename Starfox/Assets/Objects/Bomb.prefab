@@ -157,3 +157,7 @@ MonoBehaviour:
   fuseTime: 1
   radius: 8
   explosionPrefab: {fileID: 7768517374309164911, guid: 7c2d064a0bfe9f647aee2082c06b955e, type: 3}
+  damage: 40
+  hitLayers:
+    serializedVersion: 2
+    m_Bits: 1

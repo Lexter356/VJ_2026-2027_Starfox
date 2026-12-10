@@ -8,6 +8,8 @@ public class Bomb : MonoBehaviour
     public GameObject explosionPrefab;
     bool exploded = false;
     float timer = 0.0f;
+    public int damage = 40;
+    public LayerMask hitLayers;
     
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
@@ -26,6 +28,7 @@ public class Bomb : MonoBehaviour
         }
     }
 
+    // Explode the bomb and apply damage to all objects within the explosion radius
     void Explode()
     {
         // Prevent multiple explosions
@@ -35,9 +38,18 @@ public class Bomb : MonoBehaviour
         GameObject explosion = Instantiate(explosionPrefab, transform.position, Quaternion.identity);
         // Set up the explosion
         explosion.GetComponent<Explosion>().Setup(radius);
-        // Destroy the bomb and log the names of all colliders within the explosion radius
-        Collider[] colliders = Physics.OverlapSphere(transform.position, radius);
-        foreach(Collider collider in colliders) Debug.Log(collider.name);
+        // Get all colliders within the explosion radius
+        Collider[] colliders = Physics.OverlapSphere(transform.position, radius, hitLayers);
+        // Apply damage to all objects with a Health component within the explosion radius
+        foreach(Collider collider in colliders)
+        {
+            // Apply damage to the other object
+            Health health = collider.GetComponentInParent<Health>();
+            if(health != null)
+            {
+                health.TakeDamage(damage);
+            }
+        }
         Destroy(gameObject);
     }
 

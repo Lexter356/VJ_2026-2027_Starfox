@@ -112,4 +112,17 @@ public class GameManager : MonoBehaviour
     {
         TeleportTo(lastCheckpoint);
     }
+
+    // Called when the boss is defeated
+    public void BossDefeated()
+    {
+        Debug.Log("Boss defeated!");
+        Invoke(nameof(GoToCredits), 3f);
+    }
+
+    // Loads the credits scene
+    void GoToCredits()
+    {
+        SceneManager.LoadScene("Credits");
+    }
 }

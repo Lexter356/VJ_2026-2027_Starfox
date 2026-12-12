@@ -77,7 +77,7 @@ public class GameManager : MonoBehaviour
         }
     }
 
-    // Teleports the player and rail to the specified checkpoint index (0 to 2)
+    // Teleports the player and rail to the specified checkpoint index (0 to 3)
     void TeleportTo(int index)
     {
         // Teleport the rail and player to the specified checkpoint index
@@ -103,16 +103,26 @@ public class GameManager : MonoBehaviour
 
         }
 
-        // Destroy all enemy bullets in the scene
-        EnemyBullet[] bullets = FindObjectsByType<EnemyBullet>();
-        foreach(EnemyBullet bullet in bullets)
-        {
-            Destroy(bullet.gameObject);
-        }
+        // Old shots must not kill freshly revived enemies or generate extra drops.
+        ClearTransient<EnemyBullet>();
+        ClearTransient<Laser>();
+        ClearTransient<Bomb>();
+        ClearTransient<Pickup>();
+        FindAnyObjectByType<HUD>().ClearPickup();
+        player.GetComponent<ShipCollision>().ResetImpact();
 
         // Reset the player's weapons
         playerWeapons.ResetWeapons();
         playerHealth.ResetHealth();
+    }
+
+    static void ClearTransient<T>() where T : MonoBehaviour
+    {
+        foreach (T item in FindObjectsByType<T>())
+        {
+            item.gameObject.SetActive(false);
+            Destroy(item.gameObject);
+        }
     }
 
     // Respawns the player at the last checkpoint

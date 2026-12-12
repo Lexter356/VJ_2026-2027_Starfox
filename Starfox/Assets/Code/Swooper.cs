@@ -27,60 +27,41 @@ public class Swooper : MonoBehaviour
 
     void OnEnable()
     {
+        transform.position = startPosition;
         activated = false;
         hasFired = false;
     }
 
-    void OnDisable()
-    {
-        transform.position = startPosition;
-    }
-
-    // Start is called once before the first execution of Update after the MonoBehaviour is created
-    void Start()
-    {
-        
-    }
-
-    // Update is called once per frame
     void Update()
     {
-        if(target == null)
-        {
-            return;
-        }
-        if (!activated)
-        {
-            // Check if the swooper is within activation distance of the player
-            if(transform.position.z - target.position.z <= activationDistance)
-            {
-                activated = true;
-                activatedTime = Time.time;
-            }
-            else return;
-        }
-        else
-        {
-            // Move the swooper towards the player with a sine wave pattern on the x axis
-            float zmovement = speed * Time.deltaTime;
-            float xmovement = Mathf.Sin((Time.time - activatedTime) * weaveSpeed) * weaveAmplitude;
-            Vector3 pos = transform.position;
-            pos.z -= zmovement;
-            pos.x = startPosition.x + xmovement;
-            transform.position = pos;
-            // Check if the swooper is within firing distance of the player
-            if(!hasFired && transform.position.z - target.position.z <= fireDistance)
-            {
-                // Fire a bullet towards the player
-                Instantiate(bulletPrefab, transform.position, Quaternion.LookRotation(target.position - transform.position));
-                hasFired = true;
-            }
-        }
+        if (target == null) return;
 
-        // Deactivate the swooper if it has moved past the player
-        if(transform.position.z < target.position.z - 20f)
+        float distance = transform.position.z - target.position.z;
+        if (distance > activationDistance) return;
+        if (distance < -20f)
         {
             gameObject.SetActive(false);
+            return;
+        }
+
+        if (!activated)
+        {
+            activated = true;
+            activatedTime = Time.time;
+        }
+
+        float elapsed = Time.time - activatedTime;
+        Vector3 pos = startPosition;
+        pos.z -= elapsed * speed;
+        pos.x += Mathf.Sin(elapsed * weaveSpeed) * weaveAmplitude;
+        transform.position = pos;
+
+        // Checkpoint jumps can put the ship behind the player before it fires.
+        Vector3 toPlayer = target.position - pos;
+        if (!hasFired && toPlayer.z < 0f && -toPlayer.z <= fireDistance)
+        {
+            Instantiate(bulletPrefab, pos, Quaternion.LookRotation(toPlayer));
+            hasFired = true;
         }
     }
 

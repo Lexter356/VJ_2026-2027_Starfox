@@ -10,20 +10,32 @@ public class HUD : MonoBehaviour
     public Image shieldFill;
     public TMP_Text livesText;
     public TMP_Text bombsText;
+    public TMP_Text laserText;
+    public TMP_Text pickupText;
+    float messageUntil;
 
-    // Start is called once before the first execution of Update after the MonoBehaviour is created
-    void Start()
+    public void ShowPickup(string message, Color color)
     {
-        
+        pickupText.text = message;
+        pickupText.color = color;
+        messageUntil = Time.time + 1.2f;
     }
 
-    // Update is called once per frame
-    void Update()
+    public void ClearPickup()
+    {
+        messageUntil = 0f;
+        pickupText.text = "";
+    }
+
+    void LateUpdate()
     {
         float fraction = playerHealth.GetHealthFraction();
         shieldFill.fillAmount = fraction;
         livesText.text = "x " + gameManager.lives;
         bombsText.text = "BOMBS " + playerWeapons.GetBombs();
+        laserText.text = "LASER " + playerWeapons.LaserLevel;
+        laserText.color = playerWeapons.LaserLevel == 3 ? Color.cyan : Color.white;
+        pickupText.alpha = Mathf.Clamp01((messageUntil - Time.time) * 3f);
         shieldFill.color = Color.Lerp(Color.red, Color.green, fraction);
     }
 }

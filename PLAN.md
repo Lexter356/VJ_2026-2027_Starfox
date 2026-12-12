@@ -42,8 +42,8 @@ Write these yourselves — this is the "what", not the "how".
 | `Spawner` / level layout | Enemies activate when the rail reaches their Z (avoid everything running from the start). | distance check vs rail Z |
 | `EnemyBase` + 3 enemies | e.g. **Turret** (static, aims & shoots), **Swooper** (flies a curve across screen), **Kamikaze** (charges player). | inheritance, `Vector3.MoveTowards` |
 | `Boss` | Phases (HP thresholds), weak points, attack patterns. Rail stops at boss arena. | state machine (enum + switch) |
-| `Pickup` | Supply Ring (+shield), Laser Upgrade, + 3rd (e.g. Bomb +1 or extra life). Dropped by some enemies. Spins/bobs. | `Instantiate` on enemy death |
-| `Hazard` | Buildings/obstacles: collide → damage + knockback + camera shake. Moving obstacles (doors, rotating bars). | colliders, `OnCollisionEnter` |
+| `PickupDrop`, `Pickup` | Selected enemies drop a Supply Ring, Laser Upgrade or Bomb Refill. The item moves into a reachable lane and bobs while its rim spins. | `Health.onDeath`, `OnTriggerEnter` |
+| `MovingHazard`, `ShipCollision` | Sliding doors and rotating bars follow the rail position. Collisions with solid obstacles cause damage, knockback and camera shake. | Kinematic rigidbodies, `OnTriggerStay` |
 | `HUD` | Shield bar, lives, bombs, boss HP bar. | uGUI + TextMeshPro, or UI Toolkit |
 | `AudioManager` | Music per scene + SFX one-shots. | `AudioSource.PlayOneShot` |
 | `CameraShake`, `HitFlash` | Game feel. | |
@@ -56,16 +56,58 @@ Level ≈ 5 min: at rail speed *v*, length = v × 300 s (e.g. 40 u/s → ~12 000
 
 ## 2. Sprints (≈ 1 week each)
 
-Status: ✅ done · 🔄 in progress · ⬜ to do. Updated 2026-12-10.
+Status: ✅ done · 🔄 in progress · ⬜ to do. Updated 2026-12-12.
 
 | Sprint | Jun Zhe | Daiwei | Done when… |
 |---|---|---|---|
-| **1. Core flight** | ✅ RailMover, PlayerController (WASD + tilt), PlayerAim, crosshair | ⬜ Greybox level (cubes) 0–2 min, ⬜ Trello board | ✅ Fly the rail with WASD + mouse aim |
-| **2. Combat** | ✅ PlayerWeapons (laser + bomb + explosion), ✅ BarrelRoll, ✅ shot layers, ✅ **Health** *(moved from Daiwei)*, ✅ lasers/bombs call `TakeDamage`, ✅ **Turret** enemy + enemy bullets *(moved from Daiwei)* | 🔄 **Swooper** (weaving fighter) *(Jun Zhe)*, ⬜ 1 more enemy type (e.g. Kamikaze) — ✅ Turret done by Jun Zhe | Shoot and kill 2 enemy types, take damage |
-| **3. Game loop** | ✅ GameManager, ✅ checkpoints, ✅ cheat keys 0–3, ✅ Health, lives, respawn on death, game over, ✅ key 0 reloads the scene, ✅ on respawn / keys 1–3: revive enemies after the checkpoint, reset bombs | ⬜ 3rd enemy, ⬜ pickups (3), ⬜ hazards/obstacles | Lose life → respawn at checkpoint; game over → menu |
+| **1. Core flight** | ✅ RailMover, PlayerController (WASD + tilt), PlayerAim, crosshair | ✅ Greybox level (cubes) 0–2 min, 🔄 Trello board ([card draft](TRELLO.md), online setup pending) | ✅ Fly the rail with WASD + mouse aim |
+| **2. Combat** | ✅ PlayerWeapons (laser + bomb + explosion), ✅ BarrelRoll, ✅ shot layers, ✅ **Health** *(moved from Daiwei)*, ✅ lasers/bombs call `TakeDamage`, ✅ **Turret** enemy + enemy bullets *(moved from Daiwei)*, ✅ **Swooper** | ✅ **Kamikaze** charging enemy, ✅ combat and enemy reset tests | ✅ Shoot and kill 2 enemy types, take damage |
+| **3. Game loop** | ✅ GameManager, ✅ checkpoints, ✅ cheat keys 0–3, ✅ Health, lives, respawn on death, game over, ✅ key 0 reloads the scene, ✅ on respawn / keys 1–3: revive enemies after the checkpoint, reset bombs | ✅ 3rd enemy (Sprint 2), ✅ 3 pickups and laser reset, ✅ moving obstacles and collision feedback | ✅ Lose life → respawn at checkpoint, game over → menu |
 | **4. Boss + UI** | 🔄 Boss (rail stops, 2 phases, victory → credits), ✅ MainMenu, ✅ Credits, ✅ ESC → menu *(moved from Daiwei)* | ✅ HUD (shield, lives, bombs) *(done by Jun Zhe)* | Full run start → boss → win |
 | **5. Art & feel** | ⬜ Particles (explosions, hits, pickups), camera shake, death/respawn transitions, checkpoint rings | ⬜ Models (Blockbench/MagicaVoxel), skybox, music + SFX | No entity "just disappears" |
 | **6. Ship it** | ⬜ Bug hunt, build, demo.avi (OBS + HandBrake ≤150 MB) | ⬜ Memòria | Zip ready |
+
+### Sprint 1 · Greybox playtest
+
+Open [Level](Starfox/Assets/Scenes/Level.unity) and press Play. Edit the three sections in [Greybox.prefab](Starfox/Assets/Objects/Greybox/Greybox.prefab). Cyan marks the route, orange edges mark solid obstacles and green arches mark checkpoints.
+
+| Time | Rail Z | Section | Flight exercise |
+|---|---|---|---|
+| 0–40 s | 0–800 | Launch docks | Centre the ship, weave left and right, then climb and dive. |
+| 40–80 s | 800–1600 | Aqueduct | Clear alternating beams and columns under the spans. |
+| 80–120 s | 1600–2400 | Crossing | Combine vertical and lateral movement before the arena. |
+
+At 20 units/s, the temporary checkpoints are at 40 and 80 seconds. Keys 1 and 2 jump to those gates. Key 3 jumps to Z = 2370, just before the rail stops at 2400. Key 0 reloads the level. Extend the course and retime the checkpoints and boss for the final five-minute version.
+
+Unity 6000.6.9f1 playtest on 2026-12-12 — simulated WASD cleared 20 obstacle groups in 120.02 s with enemies off. One deliberate impact cost 20 shield points. Respawn at checkpoint 1 restored full shield.
+
+### Sprint 2 · Combat playtest
+
+| Enemy | Count | HP | Behaviour |
+|---|---:|---:|---|
+| Turret | 4 | 30 | Tracks the ship and fires every 1.5 s while in range. |
+| Swooper | 6 | 20 | Weaves across the lane and fires once per pass. |
+| [Kamikaze](Starfox/Assets/Objects/Kamikaze.prefab) | 7 | 20 | Pulses for 0.9 s, locks the ship's X/Y and charges once. Contact costs 20 shield points. |
+
+The first red drone starts at Z = 100. Aim with the mouse and land two laser hits or one bomb. To dodge, move sideways after the second pulse or press Q/E just before impact. The next drones start at Z = 200, 780, 888, 1484, 1690 and 2188. Keys 1 and 2 give quick access to the latter two sections.
+
+Unity 6000.6.9f1 automated playtest on 2026-12-12 — all 38 checks passed. A simulated keyboard and mouse run reached the arena in 120 s with 13 kills and 3 lives. Separate checks covered contact damage, roll protection, lethal hits, keys 0–3 and 15 centred shots at 20 fps. Each shot damaged the Swooper exactly once. Human difficulty tuning is still open.
+
+### Sprint 3 · Pickups and moving obstacles
+
+Open [Level](Starfox/Assets/Scenes/Level.unity) and press Play. Shoot the first red drone and stay in the centre to collect the blue double chevron. The HUD should show LASER 2. Thirteen enemies have a `PickupDrop` component. Set its prefab and X/Y lane in the Inspector to change a drop. Only a kill triggers a drop.
+
+| Pickup | Effect | First source |
+|---|---|---|
+| Blue double chevron | Single shot → twin shots → blue twin shots. Each beam deals 10 damage at levels 1–2 and 20 at level 3. | Kamikaze 100 |
+| Green cross | Restores up to 25 shield points, capped at 100. | Kamikaze 200 |
+| Gold bomb | Adds one bomb. | Turret at Z = 410 |
+
+Passing a checkpoint keeps the upgrades. Death or keys 1–3 clear loose pickups and projectiles, restore three bombs and reset the laser to level 1.
+
+Edit [Moving Hazards](Starfox/Assets/Objects/Loop/Moving%20Hazards.prefab) to change the doors at Z = 160, 1020 and 2160 or the rotating bars at Z = 260, 1360 and 1820. The centre lane clears all six. Hitting a solid obstacle costs 20 shield points, pushes the ship back and shakes the camera for 0.2 s. A barrel roll protects against the hit.
+
+Unity 6000.6.9f1 automated playtest on 2026-12-12 — 49 checks passed. Simulated WASD and mouse input reached the boss in about 120 s with 14 kills, 7 pickups, level 3 lasers and all 3 lives. Separate checks covered pickup limits, shots passing through items, missed drops, collision damage, respawning at both checkpoints, keys 0–3 and returning to the menu after the last life.
 
 **Interfaces agreed between us** (so our scripts fit together):
 - `Health` (on the player and on every enemy): `TakeDamage(int amount)`, `Heal(int amount)`, `ResetHealth()`, and an `onDeath` event set in the Inspector. Ignores damage while the object's `BarrelRoll.isRolling` is true.
@@ -83,22 +125,22 @@ Status: ✅ done · 🔄 in progress · ⬜ to do. Updated 2026-12-10.
 
 ### Basic (4 pts) — missing basics = 0
 - [ ] Level ~5 min, similar to Starfox 64
-- [ ] 2 checkpoints, respawn there if destroyed
-- [ ] Decorative elements (buildings…), some collidable → damage
+- [x] 2 checkpoints, respawn there if destroyed
+- [x] Decorative elements (buildings…), some collidable → damage
 - [ ] Boss at the end, must be defeated to win
-- [ ] Shield points; 0 → lose a life → respawn at last checkpoint
+- [x] Shield points; 0 → lose a life → respawn at last checkpoint
 - [ ] Rail shooter: movement limited in X/Y around a straight Z rail
-- [ ] Mouse aims, WASD moves
-- [ ] LMB lasers, RMB bombs
-- [ ] 3 enemies with different behaviours
-- [ ] 3 pickups dropped by enemies: Supply Ring (+shield), Laser Upgrade (lost on death), +1 own
-- [ ] A couple of obstacles to dodge
-- [ ] Barrel roll with brief invulnerability
-- [ ] HUD: shield, lives, bombs
+- [x] Mouse aims, WASD moves
+- [x] LMB lasers, RMB bombs
+- [x] 3 enemies with different behaviours
+- [x] 3 pickups dropped by enemies: Supply Ring (+shield), Laser Upgrade (lost on death), Bomb Refill (+1)
+- [x] A couple of obstacles to dodge
+- [x] Barrel roll with brief invulnerability
+- [x] HUD: shield, lives, bombs, laser level and pickup messages
 - [ ] Return to main menu from game
 - [ ] 3 screens: menu, play, credits
 - [ ] Sound and music
-- [ ] Keys 0/1/2/3 → start, checkpoint 1, checkpoint 2, boss
+- [x] Keys 0/1/2/3 → start, checkpoint 1, checkpoint 2, boss
 
 ### Interactivity & art (4 pts)
 - [ ] Every interaction has sound + visual (particles/animation): hits, pickups, deaths, checkpoints

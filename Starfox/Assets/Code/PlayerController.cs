@@ -13,10 +13,11 @@ public class PlayerController : MonoBehaviour
     public float maxPitch = 30.0f;
     public float tiltSpeed = 8.0f;
 
-    // Start is called once before the first execution of Update after the MonoBehaviour is created
-    void Start()
+    Vector2 knockback;
+
+    public void SetKnockback(Vector2 velocity)
     {
-        
+        knockback = velocity;
     }
 
     // Update is called once per frame
@@ -54,6 +55,8 @@ public class PlayerController : MonoBehaviour
         // Move the player by speed * Time.deltaTime on the x and y axis
         Vector3 pos = transform.localPosition;
         pos += new Vector3(horizontal, vertical, 0) * speed * Time.deltaTime;
+        pos += (Vector3)knockback * Time.deltaTime;
+        knockback = Vector2.MoveTowards(knockback, Vector2.zero, 80f * Time.deltaTime);
         pos.x = Mathf.Clamp(pos.x, left_range, right_range);
         pos.y = Mathf.Clamp(pos.y, down_range, up_range);
         transform.localPosition = pos;

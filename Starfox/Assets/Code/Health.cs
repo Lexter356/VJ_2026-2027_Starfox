@@ -12,9 +12,12 @@ public class Health : MonoBehaviour
     public UnityEvent onDeath;
     public float respawnInvulnerability = 0f;
 
+    public bool CanTakeDamage => !dead && Time.time >= invulnerableUntil &&
+        (barrelRoll == null || !barrelRoll.isRolling);
+
     public void TakeDamage(int damage)
     {
-        if (Time.time < invulnerableUntil || dead || (barrelRoll != null && barrelRoll.isRolling)) return;
+        if (!CanTakeDamage) return;
         currentHealth -= damage;
         Debug.Log(gameObject.name + " took damage. Damage taken: " + damage + ". Current health: " + currentHealth);
         invulnerableUntil = Time.time + hitCooldown;
@@ -24,10 +27,12 @@ public class Health : MonoBehaviour
         }
     }
 
-    public void Heal(int amount)
+    public int Heal(int amount)
     {
-        if (dead) return;
+        if (dead) return 0;
+        int previous = currentHealth;
         currentHealth = Mathf.Min(currentHealth + amount, maxHealth);
+        return currentHealth - previous;
     }
 
     public void ResetHealth()

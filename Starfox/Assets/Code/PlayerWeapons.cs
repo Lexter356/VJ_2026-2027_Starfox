@@ -6,6 +6,8 @@ public class PlayerWeapons : MonoBehaviour
     // The laser prefab to instantiate when firing
     public GameObject laserPrefab;
     public GameObject bombPrefab;
+    public Material blueLaserMaterial;
+    public int LaserLevel { get; private set; } = 1;
     public int startBombs = 3;
     // The point from which the laser will be fired
     public Transform firePoint;
@@ -16,6 +18,18 @@ public class PlayerWeapons : MonoBehaviour
     public void ResetWeapons()
     {
         bombs = startBombs;
+        LaserLevel = 1;
+        nextFireTime = 0f;
+    }
+
+    public void UpgradeLaser()
+    {
+        LaserLevel = Mathf.Min(3, LaserLevel + 1);
+    }
+
+    public void AddBomb()
+    {
+        bombs++;
     }
 
     public int GetBombs()
@@ -23,20 +37,33 @@ public class PlayerWeapons : MonoBehaviour
         return bombs;
     }
 
-    // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
     {
-        bombs = startBombs;
+        ResetWeapons();
     }
 
-    // Update is called once per frame
+    void FireLaser(float offset)
+    {
+        Vector3 position = firePoint.position + firePoint.right * offset;
+        var shot = Instantiate(laserPrefab, position, firePoint.rotation);
+        if (LaserLevel == 3)
+        {
+            shot.GetComponent<Laser>().damage *= 2;
+            shot.GetComponent<Renderer>().sharedMaterial = blueLaserMaterial;
+        }
+    }
+
     void Update()
     {
         // Shoot a laser when the left mouse button is pressed and the fire rate allows it
         if(Mouse.current.leftButton.isPressed && Time.time >= nextFireTime)
         {
-            // Instantiate the laser prefab at the fire point's position and rotation
-            Instantiate(laserPrefab, firePoint.position, firePoint.rotation);
+            if (LaserLevel == 1) FireLaser(0f);
+            else
+            {
+                FireLaser(-0.45f);
+                FireLaser(0.45f);
+            }
             nextFireTime = Time.time + fireDelay;
         }
 

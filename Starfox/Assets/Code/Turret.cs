@@ -12,6 +12,11 @@ public class Turret : MonoBehaviour
     float nextFireTime = 0.0f;
     GameObject player;
 
+    void OnEnable()
+    {
+        nextFireTime = 0f;
+    }
+
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
     {

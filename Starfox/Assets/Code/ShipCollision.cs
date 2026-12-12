@@ -3,25 +3,54 @@ using UnityEngine;
 public class ShipCollision : MonoBehaviour
 {
     public int collisionDamage = 20;
+    public Transform view;
+    public AudioClip impactSound;
     Health health;
+    PlayerController movement;
+    Vector3 cameraRest;
+    float shakeRemaining;
+    const float ShakeDuration = 0.2f;
 
-    // Start is called once before the first execution of Update after the MonoBehaviour is created
-    void Start()
+    void Awake()
     {
         health = GetComponent<Health>();
+        movement = GetComponent<PlayerController>();
+        cameraRest = view.localPosition;
     }
 
-    // Update is called once per frame
-    void Update()
+    public void ResetImpact()
     {
-        
+        movement.SetKnockback(Vector2.zero);
+        shakeRemaining = 0f;
+        view.localPosition = cameraRest;
     }
 
-    private void OnTriggerStay(Collider other)
+    void LateUpdate()
     {
-        if(other.CompareTag("Obstacles") || other.gameObject.layer == LayerMask.NameToLayer("Enemy"))
+        if (shakeRemaining <= 0f) return;
+        shakeRemaining = Mathf.Max(0f, shakeRemaining - Time.deltaTime);
+        float strength = 0.18f * shakeRemaining / ShakeDuration;
+        view.localPosition = cameraRest + (Vector3)Random.insideUnitCircle * strength;
+    }
+
+    void OnTriggerStay(Collider other)
+    {
+        // A Kamikaze handles its single impact on entry, even on a lethal hit.
+        if (!health.CanTakeDamage || other.TryGetComponent<Kamikaze>(out _)) return;
+
+        if (other.CompareTag("Obstacles"))
         {
-            health.TakeDamage(collisionDamage);
+            // Reflect toward the nearest edge in the flight plane, never along the rail.
+            Bounds bounds = other.bounds;
+            Vector3 offset = transform.position - bounds.center;
+            bool side = bounds.extents.x - Mathf.Abs(offset.x) < bounds.extents.y - Mathf.Abs(offset.y);
+            Vector2 direction = side ? Vector2.right * Mathf.Sign(offset.x) : Vector2.up * Mathf.Sign(offset.y);
+            movement.SetKnockback(direction * 16f);
+            shakeRemaining = ShakeDuration;
+            GetComponent<AudioSource>().PlayOneShot(impactSound);
         }
+        else if (other.gameObject.layer != LayerMask.NameToLayer("Enemy")) return;
+
+        health.TakeDamage(collisionDamage);
     }
 }

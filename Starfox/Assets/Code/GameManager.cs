@@ -30,12 +30,14 @@ public class GameManager : MonoBehaviour
         busy = true;
         Instantiate(explosionPrefab, player.position, Quaternion.identity).Setup(4f);
         SetPlayerActive(false);
+        // Wait for 1 second, fade to black over 0.5 seconds
         yield return new WaitForSeconds(1f);
         yield return StartCoroutine(screenFader.FadeTo(1f, 0.5f));
         if(lives > 0)
         {
             Respawn();
             SetPlayerActive(true);
+            // Fade back in over 0.5 seconds
             yield return StartCoroutine(screenFader.FadeTo(0f, 0.5f));
             busy = false;
         }
@@ -47,8 +49,18 @@ public class GameManager : MonoBehaviour
         }
     }
 
+    IEnumerator TeleportSequence(int index)
+    {
+        busy = true;
+        yield return StartCoroutine(screenFader.FadeTo(1f, 0.25f));
+        TeleportTo(index);
+        yield return StartCoroutine(screenFader.FadeTo(0f, 0.25f));
+        busy = false;
+    }
+
     public void PlayerDied()
     {
+        StopAllCoroutines();
         lives--;
         StartCoroutine(DeathSequence());
     }
@@ -83,15 +95,15 @@ public class GameManager : MonoBehaviour
         }
         else if(Keyboard.current.digit1Key.wasPressedThisFrame)
         {
-            TeleportTo(1);
+            StartCoroutine(TeleportSequence(1));
         }
         else if(Keyboard.current.digit2Key.wasPressedThisFrame)
         {
-            TeleportTo(2);
+            StartCoroutine(TeleportSequence(2));
         }
         else if(Keyboard.current.digit3Key.wasPressedThisFrame)
         {
-            TeleportTo(3);
+            StartCoroutine(TeleportSequence(3));
         }
 
         if(Keyboard.current.kKey.wasPressedThisFrame)

@@ -68,7 +68,6 @@ public class GameManager : MonoBehaviour
         if(lastCheckpoint < 2 && rail.position.z >= points[lastCheckpoint + 1].position.z)
         {
             lastCheckpoint++;
-            Debug.Log("Checkpoint " + lastCheckpoint + " reached!");
         }
 
         if(Keyboard.current.escapeKey.wasPressedThisFrame)
@@ -158,7 +157,6 @@ public class GameManager : MonoBehaviour
     // Called when the boss is defeated
     public void BossDefeated()
     {
-        Debug.Log("Boss defeated!");
         Invoke(nameof(GoToCredits), 3f);
     }
 

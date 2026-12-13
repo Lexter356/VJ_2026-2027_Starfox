@@ -307,7 +307,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 042c6aed08a159e43802b75f0087c984, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Health
-  maxHealth: 30
+  maxHealth: 15
   hitCooldown: 0
   onDeath:
     m_PersistentCalls:

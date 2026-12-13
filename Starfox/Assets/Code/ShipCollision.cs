@@ -18,6 +18,7 @@ public class ShipCollision : MonoBehaviour
         cameraRest = view.localPosition;
     }
 
+    // Stop the shake and the push
     public void ResetImpact()
     {
         movement.SetKnockback(Vector2.zero);
@@ -25,6 +26,8 @@ public class ShipCollision : MonoBehaviour
         view.localPosition = cameraRest;
     }
 
+    // Moves the camera to a random point in a circle around the rest position
+    // The shake gets weaker as time passes
     void LateUpdate()
     {
         if (shakeRemaining <= 0f) return;
@@ -33,14 +36,15 @@ public class ShipCollision : MonoBehaviour
         view.localPosition = cameraRest + (Vector3)Random.insideUnitCircle * strength;
     }
 
+
     void OnTriggerStay(Collider other)
     {
-        // A Kamikaze handles its single impact on entry, even on a lethal hit.
+        // Skips everything while you're invincible or if the other object is a kamikaze
         if (!health.CanTakeDamage || other.TryGetComponent<Kamikaze>(out _)) return;
 
         if (other.CompareTag("Obstacles"))
         {
-            // Reflect toward the nearest edge in the flight plane, never along the rail.
+            // Reflect toward the nearest edge in the flight plane, never along the rail
             Bounds bounds = other.bounds;
             Vector3 offset = transform.position - bounds.center;
             bool side = bounds.extents.x - Mathf.Abs(offset.x) < bounds.extents.y - Mathf.Abs(offset.y);

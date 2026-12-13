@@ -2,6 +2,7 @@ using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.SceneManagement;
 using System.Collections.Generic;
+using System.Collections;
 
 public class GameManager : MonoBehaviour
 {
@@ -15,20 +16,41 @@ public class GameManager : MonoBehaviour
     public Transform enemies;
     public PlayerWeapons playerWeapons;
     List<float> enemyStartZ = new List<float>();
+    public ScreenFader screenFader;
+    public GameObject gameOverText;
+    public GameObject playerModel;
+    // PlayerController, PlayerAim, PlayerWeapons, BarrelRoll
+    public MonoBehaviour[] playerControls;
+    public RailMover railMover;
+    public Explosion explosionPrefab;
+    bool busy = false;
+
+    IEnumerator DeathSequence()
+    {
+        busy = true;
+        Instantiate(explosionPrefab, player.position, Quaternion.identity).Setup(4f);
+        SetPlayerActive(false);
+        yield return new WaitForSeconds(1f);
+        yield return StartCoroutine(screenFader.FadeTo(1f, 0.5f));
+        if(lives > 0)
+        {
+            Respawn();
+            SetPlayerActive(true);
+            yield return StartCoroutine(screenFader.FadeTo(0f, 0.5f));
+            busy = false;
+        }
+        else
+        {
+            gameOverText.SetActive(true);
+            yield return new WaitForSeconds(3f);
+            SceneManager.LoadScene("MainMenu");
+        }
+    }
 
     public void PlayerDied()
     {
         lives--;
-        Debug.Log("Player died! Lives remaining: " + lives);
-        if(lives > 0)
-        {
-            Respawn();
-        }
-        else
-        {
-            Debug.Log("Game Over!");
-            SceneManager.LoadScene("MainMenu");
-        }
+        StartCoroutine(DeathSequence());
     }
 
     // Start is called once before the first execution of Update after the MonoBehaviour is created
@@ -48,6 +70,13 @@ public class GameManager : MonoBehaviour
             lastCheckpoint++;
             Debug.Log("Checkpoint " + lastCheckpoint + " reached!");
         }
+
+        if(Keyboard.current.escapeKey.wasPressedThisFrame)
+        {
+            SceneManager.LoadScene("MainMenu");
+        }
+
+        if(busy) return;
 
         if(Keyboard.current.digit0Key.wasPressedThisFrame)
         {
@@ -69,11 +98,6 @@ public class GameManager : MonoBehaviour
         if(Keyboard.current.kKey.wasPressedThisFrame)
         {
             playerHealth.TakeDamage(25);
-        }
-
-        if(Keyboard.current.escapeKey.wasPressedThisFrame)
-        {
-            SceneManager.LoadScene("MainMenu");
         }
     }
 
@@ -142,5 +166,15 @@ public class GameManager : MonoBehaviour
     void GoToCredits()
     {
         SceneManager.LoadScene("Credits");
+    }
+
+    void SetPlayerActive(bool active)
+    {
+        foreach (MonoBehaviour control in playerControls)
+        {
+            control.enabled = active;
+        }
+        playerModel.SetActive(active);
+        railMover.enabled = active;
     }
 }

@@ -56,7 +56,7 @@ public class Swooper : MonoBehaviour
         pos.x += Mathf.Sin(elapsed * weaveSpeed) * weaveAmplitude;
         transform.position = pos;
 
-        // Checkpoint jumps can put the ship behind the player before it fires.
+        // Only fires while the Swooper is still ahead of the player and within the fire distance
         Vector3 toPlayer = target.position - pos;
         if (!hasFired && toPlayer.z < 0f && -toPlayer.z <= fireDistance)
         {

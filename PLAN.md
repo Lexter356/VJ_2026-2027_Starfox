@@ -18,9 +18,8 @@ VJ_2026-2027_Starfox/      <- git repo root (GitHub: Lexter356/VJ_2026-2027_Star
 2. Windows: **Smart App Control must be OFF**, otherwise Windows blocks Unity's compiled scripts.
 3. Project lives on the **Windows disk**, never inside WSL.
 4. Settings: Asset Serialization = Force Text, Version Control = Visible Meta Files, Active Input Handling = Input System (new).
-5. **Merge rule:** never both edit the same `.unity` scene at once. Each person works in their own test
-   scene or in prefabs; only one person touches `Level.unity` per day. Pull before opening Unity, commit
-   + push when you close it.
+5. **Merge rule** — Work in separate scenes or prefabs. Only one person edits `Level.unity` per day.
+   Pull before opening Unity, then commit and push when you close it.
 
 ---
 
@@ -61,37 +60,33 @@ Status: ✅ done · 🔄 in progress · ⬜ to do. Updated 2026-12-12.
 | Sprint | Jun Zhe | Daiwei | Done when… |
 |---|---|---|---|
 | **1. Core flight** | ✅ RailMover, PlayerController (WASD + tilt), PlayerAim, crosshair | ✅ Greybox level (cubes) 0–2 min, 🔄 Trello board ([card draft](TRELLO.md), online setup pending) | ✅ Fly the rail with WASD + mouse aim |
-| **2. Combat** | ✅ PlayerWeapons (laser + bomb + explosion), ✅ BarrelRoll, ✅ shot layers, ✅ **Health** *(moved from Daiwei)*, ✅ lasers/bombs call `TakeDamage`, ✅ **Turret** enemy + enemy bullets *(moved from Daiwei)*, ✅ **Swooper** | ✅ **Kamikaze** charging enemy, ✅ combat and enemy reset tests | ✅ Shoot and kill 2 enemy types, take damage |
+| **2. Combat** | ✅ PlayerWeapons (laser + bomb + explosion), ✅ BarrelRoll, ✅ shot layers, ✅ **Health** *(moved from Daiwei)*, ✅ lasers/bombs call `TakeDamage`, ✅ **Turret** enemy + enemy bullets *(moved from Daiwei)*, ✅ **Swooper** | ✅ **Kamikaze** charging enemy | ✅ Shoot and kill 2 enemy types, take damage |
 | **3. Game loop** | ✅ GameManager, ✅ checkpoints, ✅ cheat keys 0–3, ✅ Health, lives, respawn on death, game over, ✅ key 0 reloads the scene, ✅ on respawn / keys 1–3: revive enemies after the checkpoint, reset bombs | ✅ 3rd enemy (Sprint 2), ✅ 3 pickups and laser reset, ✅ moving obstacles and collision feedback | ✅ Lose life → respawn at checkpoint, game over → menu |
 | **4. Boss + UI** | 🔄 Boss (rail stops, 2 phases, victory → credits), ✅ MainMenu, ✅ Credits, ✅ ESC → menu *(moved from Daiwei)* | ✅ HUD (shield, lives, bombs) *(done by Jun Zhe)* | Full run start → boss → win |
 | **5. Art & feel** | ⬜ Particles (explosions, hits, pickups), camera shake, death/respawn transitions, checkpoint rings | ⬜ Models (Blockbench/MagicaVoxel), skybox, music + SFX | No entity "just disappears" |
-| **6. Ship it** | ⬜ Bug hunt, build, demo.avi (OBS + HandBrake ≤150 MB) | ⬜ Memòria | Zip ready |
+| **6. Ship it** | ⬜ Build, demo.avi (OBS + HandBrake ≤150 MB) | ⬜ Memòria | Zip ready |
 
-### Sprint 1 · Greybox playtest
+### Sprint 1 · Greybox
 
-Open [Level](Starfox/Assets/Scenes/Level.unity) and press Play. Edit the three sections in [Greybox.prefab](Starfox/Assets/Objects/Greybox/Greybox.prefab). Cyan marks the route, orange edges mark solid obstacles and green arches mark checkpoints.
+Open [Level](Starfox/Assets/Scenes/Level.unity) and press Play. Edit the three sections in [Greybox.prefab](Starfox/Assets/Objects/Greybox/Greybox.prefab). Green arches mark checkpoints. The road and solid obstacles use plain surfaces. Both sides of the route are clear for future scenery.
 
 | Time | Rail Z | Section | Flight exercise |
 |---|---|---|---|
 | 0–40 s | 0–800 | Launch docks | Centre the ship, weave left and right, then climb and dive. |
-| 40–80 s | 800–1600 | Aqueduct | Clear alternating beams and columns under the spans. |
+| 40–80 s | 800–1600 | Aqueduct | Clear alternating beams and columns. |
 | 80–120 s | 1600–2400 | Crossing | Combine vertical and lateral movement before the arena. |
 
 At 20 units/s, the temporary checkpoints are at 40 and 80 seconds. Keys 1 and 2 jump to those gates. Key 3 jumps to Z = 2370, just before the rail stops at 2400. Key 0 reloads the level. Extend the course and retime the checkpoints and boss for the final five-minute version.
 
-Unity 6000.6.9f1 playtest on 2026-12-12 — simulated WASD cleared 20 obstacle groups in 120.02 s with enemies off. One deliberate impact cost 20 shield points. Respawn at checkpoint 1 restored full shield.
-
-### Sprint 2 · Combat playtest
+### Sprint 2 · Combat
 
 | Enemy | Count | HP | Behaviour |
 |---|---:|---:|---|
-| Turret | 4 | 30 | Tracks the ship and fires every 1.5 s while in range. |
-| Swooper | 6 | 20 | Weaves across the lane and fires once per pass. |
-| [Kamikaze](Starfox/Assets/Objects/Kamikaze.prefab) | 7 | 20 | Pulses for 0.9 s, locks the ship's X/Y and charges once. Contact costs 20 shield points. |
+| Turret | 8 | 15 | Tracks the ship and fires every 1.5 s while in range. |
+| Swooper | 12 | 10 | Weaves across the lane and fires once per pass. |
+| [Kamikaze](Starfox/Assets/Objects/Kamikaze.prefab) | 14 | 10 | Pulses for 0.9 s, locks the ship's X/Y and charges once. Contact costs 20 shield points. |
 
-The first red drone starts at Z = 100. Aim with the mouse and land two laser hits or one bomb. To dodge, move sideways after the second pulse or press Q/E just before impact. The next drones start at Z = 200, 780, 888, 1484, 1690 and 2188. Keys 1 and 2 give quick access to the latter two sections.
-
-Unity 6000.6.9f1 automated playtest on 2026-12-12 — all 38 checks passed. A simulated keyboard and mouse run reached the arena in 120 s with 13 kills and 3 lives. Separate checks covered contact damage, roll protection, lethal hits, keys 0–3 and 15 centred shots at 20 fps. Each shot damaged the Swooper exactly once. Human difficulty tuning is still open.
+The first red drone starts at Z = 100. One level-1 laser hit destroys a drone or Swooper. A turret takes two hits. To dodge a drone, move sideways after the second pulse or press Q/E just before impact. The three sections contain 11, 11 and 12 regular enemies. Keys 1 and 2 jump to the later sections. The boss has 300 HP.
 
 ### Sprint 3 · Pickups and moving obstacles
 
@@ -106,8 +101,6 @@ Open [Level](Starfox/Assets/Scenes/Level.unity) and press Play. Shoot the first 
 Passing a checkpoint keeps the upgrades. Death or keys 1–3 clear loose pickups and projectiles, restore three bombs and reset the laser to level 1.
 
 Edit [Moving Hazards](Starfox/Assets/Objects/Loop/Moving%20Hazards.prefab) to change the doors at Z = 160, 1020 and 2160 or the rotating bars at Z = 260, 1360 and 1820. The centre lane clears all six. Hitting a solid obstacle costs 20 shield points, pushes the ship back and shakes the camera for 0.2 s. A barrel roll protects against the hit.
-
-Unity 6000.6.9f1 automated playtest on 2026-12-12 — 49 checks passed. Simulated WASD and mouse input reached the boss in about 120 s with 14 kills, 7 pickups, level 3 lasers and all 3 lives. Separate checks covered pickup limits, shots passing through items, missed drops, collision damage, respawning at both checkpoints, keys 0–3 and returning to the menu after the last life.
 
 **Interfaces agreed between us** (so our scripts fit together):
 - `Health` (on the player and on every enemy): `TakeDamage(int amount)`, `Heal(int amount)`, `ResetHealth()`, and an `onDeath` event set in the Inspector. Ignores damage while the object's `BarrelRoll.isRolling` is true.
@@ -160,4 +153,4 @@ Unity 6000.6.9f1 automated playtest on 2026-12-12 — 49 checks passed. Simulate
 
 ## 4. Rules to remember
 - Tutorials/courses OK for **learning**, must be cited in the bibliography. **No copied code.**
-- Every bug found by the professors costs points → keep a bug list, test with cheat keys.
+- Every bug found by the professors costs points.

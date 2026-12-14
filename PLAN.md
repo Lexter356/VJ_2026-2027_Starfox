@@ -64,11 +64,7 @@ Status: ✅ done · 🔄 in progress · ⬜ to do. Updated 2026-12-12.
 | **2. Combat** | ✅ PlayerWeapons (laser + bomb + explosion), ✅ BarrelRoll, ✅ shot layers, ✅ **Health** *(moved from Daiwei)*, ✅ lasers/bombs call `TakeDamage`, ✅ **Turret** enemy + enemy bullets *(moved from Daiwei)*, ✅ **Swooper** | ✅ **Kamikaze** charging enemy | ✅ Shoot and kill 2 enemy types, take damage |
 | **3. Game loop** | ✅ GameManager, ✅ checkpoints, ✅ cheat keys 0–3, ✅ Health, lives, respawn on death, game over, ✅ key 0 reloads the scene, ✅ on respawn / keys 1–3: revive enemies after the checkpoint, reset bombs | ✅ 3rd enemy (Sprint 2), ✅ 3 pickups and laser reset, ✅ moving obstacles and collision feedback | ✅ Lose life → respawn at checkpoint, game over → menu |
 | **4. Boss + UI** | 🔄 Boss (rail stops, 2 phases, victory → credits), ✅ MainMenu, ✅ Credits, ✅ ESC → menu *(moved from Daiwei)* | ✅ HUD (shield, lives, bombs) *(done by Jun Zhe)* | Full run start → boss → win |
-<<<<<<< HEAD
-| **5. Art & feel** | ⬜ Particles (explosions, hits, pickups), camera shake, death/respawn transitions, checkpoint rings | ⬜ Models (Blockbench/MagicaVoxel), skybox, music + SFX | No entity "just disappears" |
-=======
 | **5. Art & feel** | ⬜ Particles (explosions, hits, pickups), ✅ camera shake *(Daiwei)*, ✅ death/respawn fade + Game Over screen + teleport fade *(Jun Zhe)*, ⬜ checkpoint rings, ⬜ boss HP bar | ⬜ Models (Blockbench/MagicaVoxel), skybox, music + SFX | No entity "just disappears" |
->>>>>>> ebb8d08624f346fa09a4047eb04b1d1d96ef0fe3
 | **6. Ship it** | ⬜ Bug hunt, build, demo.avi (OBS + HandBrake ≤150 MB) | ⬜ Memòria | Zip ready |
 
 ### Sprint 1 · Greybox

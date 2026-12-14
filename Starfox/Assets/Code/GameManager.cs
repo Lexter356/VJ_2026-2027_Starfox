@@ -27,17 +27,12 @@ public class GameManager : MonoBehaviour
 
     IEnumerator DeathSequence()
     {
-<<<<<<< HEAD
-        lives--;
-        Debug.Log("Player died! Lives remaining: " + lives);
-=======
         busy = true;
         Instantiate(explosionPrefab, player.position, Quaternion.identity).Setup(4f);
         SetPlayerActive(false);
         // Wait for 1 second, fade to black over 0.5 seconds
         yield return new WaitForSeconds(1f);
         yield return StartCoroutine(screenFader.FadeTo(1f, 0.5f));
->>>>>>> ebb8d08624f346fa09a4047eb04b1d1d96ef0fe3
         if(lives > 0)
         {
             Respawn();
@@ -48,12 +43,9 @@ public class GameManager : MonoBehaviour
         }
         else
         {
-<<<<<<< HEAD
             Debug.Log("Game Over!");
-=======
             gameOverText.SetActive(true);
             yield return new WaitForSeconds(3f);
->>>>>>> ebb8d08624f346fa09a4047eb04b1d1d96ef0fe3
             SceneManager.LoadScene("MainMenu");
         }
     }
@@ -71,6 +63,7 @@ public class GameManager : MonoBehaviour
     {
         StopAllCoroutines();
         lives--;
+        Debug.Log("Player died! Lives remaining: " + lives);
         StartCoroutine(DeathSequence());
     }
 
@@ -117,14 +110,6 @@ public class GameManager : MonoBehaviour
         }
 
         if(Keyboard.current.kKey.wasPressedThisFrame)
-<<<<<<< HEAD
-        {
-            playerHealth.TakeDamage(25);
-        }
-
-        if(Keyboard.current.escapeKey.wasPressedThisFrame)
-=======
->>>>>>> ebb8d08624f346fa09a4047eb04b1d1d96ef0fe3
         {
             playerHealth.TakeDamage(25);
         }

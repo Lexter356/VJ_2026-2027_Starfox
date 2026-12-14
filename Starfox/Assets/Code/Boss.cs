@@ -17,6 +17,7 @@ public class Boss : MonoBehaviour
     float nextFireTime = 0.0f;
     Vector3 startPosition;
     GameObject player;
+    float wavePhase = 0f;
 
     void Awake()
     {
@@ -33,6 +34,7 @@ public class Boss : MonoBehaviour
     {
         transform.position = startPosition;
         nextFireTime = Time.time + 2.0f;
+        wavePhase = 0f;
     }
 
     // Start is called once before the first execution of Update after the MonoBehaviour is created
@@ -47,7 +49,8 @@ public class Boss : MonoBehaviour
         bool phase2 = health.GetHealthFraction() < 0.5f;
         float speed = phase2 ? phase2MoveSpeed : moveSpeed;
         // Move the boss in a sine wave pattern on the x axis
-        transform.position = startPosition + new Vector3(Mathf.Sin(Time.time * speed) * moveAmplitude, 0, 0);
+        wavePhase += Time.deltaTime * speed;
+        transform.position = startPosition + new Vector3(Mathf.Sin(wavePhase) * moveAmplitude, 0, 0);
         muzzle.LookAt(target);
         if(Time.time >= nextFireTime && Vector3.Distance(transform.position, target.position) <= range)
         {

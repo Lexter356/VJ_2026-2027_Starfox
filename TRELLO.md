@@ -7,13 +7,8 @@ Use one list per heading below. Each line in a block is a card title. Keep the s
 ## Forecast
 
 ```text
-S3 · Team · Extend the flight to roughly five minutes and retime checkpoints and boss
-S5 · Jun Zhe · Add hit, explosion and pickup effects with camera shake
-S5 · Jun Zhe · Add respawn transitions and checkpoint rings
 S5 · Daiwei · Replace placeholder cubes with consistent low-poly or voxel models
-S5 · Daiwei · Build the skybox and add music and sound effects
-S6 · Jun Zhe · Test the build, record bugs and retest keys 0–3
-S6 · Jun Zhe · Capture the one-minute demo.avi and check the 150 MB limit
+S5 · Daiwei · Build the skybox
 S6 · Daiwei · Write the Memòria with figures, references and methodology evidence
 S6 · Team · Verify info.txt, memoria.pdf, Binari, Projecte and demo.avi in the final zip
 ```
@@ -22,12 +17,17 @@ S6 · Team · Verify info.txt, memoria.pdf, Binari, Projecte and demo.avi in the
 
 ```text
 S1 · Daiwei · Save a screenshot of the first sprint board for the Memòria
+S3 · Team · Extend the flight to roughly five minutes and retime checkpoints and boss
+S5 · Daiwei · Redo music and sound effects (the game has no audio right now)
+S6 · Jun Zhe · Play the full game from menu to credits and log every bug
+S6 · Jun Zhe · Remove the K test key before the build
+S6 · Jun Zhe · Build the Windows .exe into Binari
+S6 · Jun Zhe · Capture the one-minute demo.avi and check the 150 MB limit
 ```
 
 ## In progress
 
 ```text
-S4 · Jun Zhe · Finish the two boss phases, rail stop and victory transition
 ```
 
 ## Done
@@ -45,4 +45,11 @@ S3 · Daiwei · Add shield rings, laser upgrades and bomb refills to enemy drops
 S3 · Daiwei · Reset laser upgrades on death
 S3 · Daiwei · Add moving hazards and collision feedback
 S4 · Jun Zhe · Add the main menu, credits, Escape and shield, lives and bombs HUD
+S4 · Jun Zhe · Finish the two boss phases, rail stop and victory transition
+S4 · Jun Zhe · Add the pause menu and the Playing / Dying / Won game state
+S5 · Jun Zhe · Add death and teleport fades and the Game Over screen
+S5 · Jun Zhe · Replace the explosion ball with flash, fire, spark and smoke particles
+S5 · Jun Zhe · Add laser hit sparks and the pickup burst and spin
+S5 · Jun Zhe · Add checkpoint burst and message, and the boss health bar
+S5 · Daiwei · Replace the pickup shapes with models
 ```

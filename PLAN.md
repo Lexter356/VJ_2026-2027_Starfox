@@ -56,16 +56,16 @@ Level ≈ 5 min: at rail speed *v*, length = v × 300 s (e.g. 40 u/s → ~12 000
 
 ## 2. Sprints (≈ 1 week each)
 
-Status: ✅ done · 🔄 in progress · ⬜ to do. Updated 2026-12-12.
+Status: ✅ done · 🔄 in progress · ⬜ to do. Updated 2026-12-14. Deadline: **2026-12-18** (feature freeze 2026-12-16).
 
 | Sprint | Jun Zhe | Daiwei | Done when… |
 |---|---|---|---|
 | **1. Core flight** | ✅ RailMover, PlayerController (WASD + tilt), PlayerAim, crosshair | ✅ Greybox level (cubes) 0–2 min, 🔄 Trello board ([card draft](TRELLO.md), online setup pending) | ✅ Fly the rail with WASD + mouse aim |
 | **2. Combat** | ✅ PlayerWeapons (laser + bomb + explosion), ✅ BarrelRoll, ✅ shot layers, ✅ **Health** *(moved from Daiwei)*, ✅ lasers/bombs call `TakeDamage`, ✅ **Turret** enemy + enemy bullets *(moved from Daiwei)*, ✅ **Swooper** | ✅ **Kamikaze** charging enemy | ✅ Shoot and kill 2 enemy types, take damage |
 | **3. Game loop** | ✅ GameManager, ✅ checkpoints, ✅ cheat keys 0–3, ✅ Health, lives, respawn on death, game over, ✅ key 0 reloads the scene, ✅ on respawn / keys 1–3: revive enemies after the checkpoint, reset bombs | ✅ 3rd enemy (Sprint 2), ✅ 3 pickups and laser reset, ✅ moving obstacles and collision feedback | ✅ Lose life → respawn at checkpoint, game over → menu |
-| **4. Boss + UI** | 🔄 Boss (rail stops, 2 phases, victory → credits), ✅ MainMenu, ✅ Credits, ✅ ESC → menu *(moved from Daiwei)* | ✅ HUD (shield, lives, bombs) *(done by Jun Zhe)* | Full run start → boss → win |
-| **5. Art & feel** | ⬜ Particles (explosions, hits, pickups), ✅ camera shake *(Daiwei)*, ✅ death/respawn fade + Game Over screen + teleport fade *(Jun Zhe)*, ⬜ checkpoint rings, ⬜ boss HP bar | ⬜ Models (Blockbench/MagicaVoxel), skybox, music + SFX | No entity "just disappears" |
-| **6. Ship it** | ⬜ Bug hunt, build, demo.avi (OBS + HandBrake ≤150 MB) | ⬜ Memòria | Zip ready |
+| **4. Boss + UI** | ✅ Boss (rail stops, 2 phases with smooth speed change, victory sequence → credits), ✅ MainMenu, ✅ Credits, ✅ pause menu (ESC: Resume / Main Menu), ✅ game state (Playing / Dying / Won: first event decides) *(moved from Daiwei)* | ✅ HUD (shield, lives, bombs) *(done by Jun Zhe)*, ✅ laser level + pickup messages | ✅ Full run start → boss → win |
+| **5. Art & feel** | ✅ Particle explosions (flash + fire + sparks + smoke, scaled by radius), ✅ laser hit sparks, ✅ pickup burst + spin, ✅ checkpoint burst + HUD message, ✅ death/respawn fade + Game Over screen + teleport fade, ✅ boss HP bar *(Jun Zhe)*, ✅ camera shake + knockback *(Daiwei)* | ✅ pickup models, ⬜ ship/enemy/boss models (Blockbench/MagicaVoxel or credited asset pack), ⬜ skybox, ⬜ **music + SFX (none in the game right now)** | No entity "just disappears" |
+| **6. Ship it** | ⬜ Full playthrough + bug hunt (2026-12-15/16), ⬜ remove K test key, ⬜ .exe build, ⬜ demo.avi (OBS + HandBrake ≤150 MB) | ⬜ **Level extended to ~5 min** (team, currently ~2 min), ⬜ Memòria | ⬜ Zip ready (2026-12-18) |
 
 ### Sprint 1 · Greybox
 

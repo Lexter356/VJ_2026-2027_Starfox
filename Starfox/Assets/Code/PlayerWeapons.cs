@@ -15,6 +15,7 @@ public class PlayerWeapons : MonoBehaviour
     float nextFireTime = 0f;
     int bombs = 0;
 
+    // Resets the player's weapons to their initial state
     public void ResetWeapons()
     {
         bombs = startBombs;
@@ -22,16 +23,19 @@ public class PlayerWeapons : MonoBehaviour
         nextFireTime = 0f;
     }
 
+    // Upgrades the player's laser weapon, increasing its level by 1, up to a maximum of 3
     public void UpgradeLaser()
     {
         LaserLevel = Mathf.Min(3, LaserLevel + 1);
     }
 
+    // Adds a bomb to the player's inventory, increasing the bomb count by 1
     public void AddBomb()
     {
         bombs++;
     }
 
+    // Returns the number of bombs the player has
     public int GetBombs()
     {
         return bombs;
@@ -42,6 +46,7 @@ public class PlayerWeapons : MonoBehaviour
         ResetWeapons();
     }
 
+    // Fires a laser from the player's fire point with a specified offset
     void FireLaser(float offset)
     {
         Vector3 position = firePoint.position + firePoint.right * offset;

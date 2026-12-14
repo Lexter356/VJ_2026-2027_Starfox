@@ -1,11 +1,11 @@
 using UnityEngine;
 
+// Unity adds a Rigidbody automatically if one is missing
 [RequireComponent(typeof(Rigidbody))]
 public class Laser : MonoBehaviour
 {
     public float speed = 150.0f;
     public int damage = 10;
-
     Rigidbody body;
     bool spent;
 
@@ -15,27 +15,31 @@ public class Laser : MonoBehaviour
         Destroy(gameObject, 2f);
     }
 
+    // FixedUpdate is called at a fixed interval and is independent of frame rate
     void FixedUpdate()
     {
+        // Avoids a laser hitting the same target twice
         if (spent) return;
 
-        // Sweep solid targets between physics steps. Pickup triggers must let shots through.
         float distance = speed * Time.fixedDeltaTime;
+        // Asks: if I moved this far, would I hit something on the way?
         if (body.SweepTest(transform.forward, out RaycastHit hit, distance, QueryTriggerInteraction.Ignore))
+            // If a hit is detected, hit the collider
             Hit(hit.collider);
         else
+            // If no hit is detected, move the laser forward
             body.MovePosition(body.position + transform.forward * distance);
     }
 
+    // Handle a laser that's created already inside something
     void OnTriggerEnter(Collider other)
     {
-        // Also handle a shot that starts inside a collider.
         Hit(other);
     }
 
+    // Damages what the laser hit, only once, then destroys the laser
     void Hit(Collider other)
     {
-        // Destroy is deferred, so a wing and hull can both report the same shot.
         if (spent) return;
         spent = true;
         Health health = other.GetComponentInParent<Health>();

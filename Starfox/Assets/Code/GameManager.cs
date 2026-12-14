@@ -2,6 +2,7 @@ using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.SceneManagement;
 using System.Collections.Generic;
+using System.Collections;
 
 public class GameManager : MonoBehaviour
 {
@@ -15,20 +16,62 @@ public class GameManager : MonoBehaviour
     public Transform enemies;
     public PlayerWeapons playerWeapons;
     List<float> enemyStartZ = new List<float>();
+    public ScreenFader screenFader;
+    public GameObject gameOverText;
+    public GameObject playerModel;
+    // PlayerController, PlayerAim, PlayerWeapons, BarrelRoll
+    public MonoBehaviour[] playerControls;
+    public RailMover railMover;
+    public Explosion explosionPrefab;
+    bool busy = false;
 
-    public void PlayerDied()
+    IEnumerator DeathSequence()
     {
+<<<<<<< HEAD
         lives--;
         Debug.Log("Player died! Lives remaining: " + lives);
+=======
+        busy = true;
+        Instantiate(explosionPrefab, player.position, Quaternion.identity).Setup(4f);
+        SetPlayerActive(false);
+        // Wait for 1 second, fade to black over 0.5 seconds
+        yield return new WaitForSeconds(1f);
+        yield return StartCoroutine(screenFader.FadeTo(1f, 0.5f));
+>>>>>>> ebb8d08624f346fa09a4047eb04b1d1d96ef0fe3
         if(lives > 0)
         {
             Respawn();
+            SetPlayerActive(true);
+            // Fade back in over 0.5 seconds
+            yield return StartCoroutine(screenFader.FadeTo(0f, 0.5f));
+            busy = false;
         }
         else
         {
+<<<<<<< HEAD
             Debug.Log("Game Over!");
+=======
+            gameOverText.SetActive(true);
+            yield return new WaitForSeconds(3f);
+>>>>>>> ebb8d08624f346fa09a4047eb04b1d1d96ef0fe3
             SceneManager.LoadScene("MainMenu");
         }
+    }
+
+    IEnumerator TeleportSequence(int index)
+    {
+        busy = true;
+        yield return StartCoroutine(screenFader.FadeTo(1f, 0.25f));
+        TeleportTo(index);
+        yield return StartCoroutine(screenFader.FadeTo(0f, 0.25f));
+        busy = false;
+    }
+
+    public void PlayerDied()
+    {
+        StopAllCoroutines();
+        lives--;
+        StartCoroutine(DeathSequence());
     }
 
     // Start is called once before the first execution of Update after the MonoBehaviour is created
@@ -49,31 +92,41 @@ public class GameManager : MonoBehaviour
             Debug.Log("Checkpoint " + lastCheckpoint + " reached!");
         }
 
+        if(Keyboard.current.escapeKey.wasPressedThisFrame)
+        {
+            SceneManager.LoadScene("MainMenu");
+        }
+
+        if(busy) return;
+
         if(Keyboard.current.digit0Key.wasPressedThisFrame)
         {
             SceneManager.LoadScene(SceneManager.GetActiveScene().name);
         }
         else if(Keyboard.current.digit1Key.wasPressedThisFrame)
         {
-            TeleportTo(1);
+            StartCoroutine(TeleportSequence(1));
         }
         else if(Keyboard.current.digit2Key.wasPressedThisFrame)
         {
-            TeleportTo(2);
+            StartCoroutine(TeleportSequence(2));
         }
         else if(Keyboard.current.digit3Key.wasPressedThisFrame)
         {
-            TeleportTo(3);
+            StartCoroutine(TeleportSequence(3));
         }
 
         if(Keyboard.current.kKey.wasPressedThisFrame)
+<<<<<<< HEAD
         {
             playerHealth.TakeDamage(25);
         }
 
         if(Keyboard.current.escapeKey.wasPressedThisFrame)
+=======
+>>>>>>> ebb8d08624f346fa09a4047eb04b1d1d96ef0fe3
         {
-            SceneManager.LoadScene("MainMenu");
+            playerHealth.TakeDamage(25);
         }
     }
 
@@ -142,5 +195,15 @@ public class GameManager : MonoBehaviour
     void GoToCredits()
     {
         SceneManager.LoadScene("Credits");
+    }
+
+    void SetPlayerActive(bool active)
+    {
+        foreach (MonoBehaviour control in playerControls)
+        {
+            control.enabled = active;
+        }
+        playerModel.SetActive(active);
+        railMover.enabled = active;
     }
 }

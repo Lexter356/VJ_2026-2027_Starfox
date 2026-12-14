@@ -3947,6 +3947,8 @@ MonoBehaviour:
   - {fileID: 2143161353}
   railMover: {fileID: 1285345782}
   explosionPrefab: {fileID: 2665299533310642542, guid: 7c2d064a0bfe9f647aee2082c06b955e, type: 3}
+  checkpointBurstPrefab: {fileID: 8888671567692593078, guid: dfe1f63083081eb409eb64c08c383ec8, type: 3}
+  hud: {fileID: 699332895}
 --- !u!1 &1658411352
 GameObject:
   m_ObjectHideFlags: 0

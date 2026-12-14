@@ -24,6 +24,8 @@ public class GameManager : MonoBehaviour
     public RailMover railMover;
     public Explosion explosionPrefab;
     bool busy = false;
+    public ParticleSystem checkpointBurstPrefab;
+    public HUD hud;
 
     IEnumerator DeathSequence()
     {
@@ -82,6 +84,8 @@ public class GameManager : MonoBehaviour
         if(lastCheckpoint < 2 && rail.position.z >= points[lastCheckpoint + 1].position.z)
         {
             lastCheckpoint++;
+            Instantiate(checkpointBurstPrefab, player.position, Quaternion.identity, player);
+            hud.ShowPickup("CHECKPOINT", Color.green);
             Debug.Log("Checkpoint " + lastCheckpoint + " reached!");
         }
 

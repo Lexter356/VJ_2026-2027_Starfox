@@ -154,3 +154,5 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Laser
   speed: 150
+  damage: 10
+  hitEffect: {fileID: 3090301168420767098, guid: 1b333a3ccdd2f2343affc338f59f6a8b, type: 3}

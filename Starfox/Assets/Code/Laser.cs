@@ -8,6 +8,7 @@ public class Laser : MonoBehaviour
     public int damage = 10;
     Rigidbody body;
     bool spent;
+    public GameObject hitEffect;
 
     void Awake()
     {
@@ -44,6 +45,8 @@ public class Laser : MonoBehaviour
         spent = true;
         Health health = other.GetComponentInParent<Health>();
         if (health != null) health.TakeDamage(damage);
+        // Create a hit effect at the point of impact, facing the opposite direction of the laser
+        Instantiate(hitEffect, other.ClosestPoint(transform.position), Quaternion.LookRotation(-transform.forward));
         Destroy(gameObject);
     }
 }

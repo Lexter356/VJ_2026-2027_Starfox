@@ -1,23 +1,135 @@
 using UnityEngine;
+using System.Collections;
 
 public class Boss : MonoBehaviour
 {
     public Transform muzzle;
     public EnemyBullet bulletPrefab;
     public Explosion explosionPrefab;
-    public float fireDelay = 1.0f;
-    public float phase2fireDelay = 1.2f;
     public float moveAmplitude = 10.0f;
     public float moveSpeed = 1.0f;
     public float phase2MoveSpeed = 2.0f;
     public float spreadAngle = 15.0f;
     public float range = 120.0f;
+    public float attackPause = 1.0f;
+    public Transform charge;
+    public float chargeSize = 3.0f;
+    public Renderer[] bodyRenderers;
+    public Color flashColor = Color.white;
+    Color[] originalColors;
+    Coroutine flashCoroutine;
     Transform target;
     Health health;
-    float nextFireTime = 0.0f;
     Vector3 startPosition;
     GameObject player;
     float wavePhase = 0f;
+    int Phase => health.GetHealthFraction() <= 0.25f ? 3 : health.GetHealthFraction() <= 0.5f ? 2 : 1;
+    
+    // Burst attack
+    IEnumerator Burst()
+    {
+        for(int i = 0; i < 5; i++)
+        {
+            Instantiate(bulletPrefab, muzzle.position, muzzle.rotation);
+            yield return new WaitForSeconds(0.15f);
+        }
+    }
+
+    // Fan attack
+    IEnumerator Fan()
+    {
+        for(int i = -2; i <= 2; i++)
+        {
+            Quaternion rotation = muzzle.rotation * Quaternion.Euler(0, i * spreadAngle, 0);
+            Instantiate(bulletPrefab, muzzle.position, rotation);
+        }
+        yield break;
+    }
+
+    // Ring attack
+    IEnumerator Ring(int count, float offset, bool telegraph)
+    {
+        if(telegraph) yield return StartCoroutine(Charge(0.5f));
+        float coneAngle = 12f;
+        for(int i = 0; i < count; i++)
+        {
+            Quaternion rotation = Quaternion.AngleAxis(i * 360f / count + offset, muzzle.forward) * muzzle.rotation * Quaternion.Euler(coneAngle, 0, 0);
+            Instantiate(bulletPrefab, muzzle.position, rotation);
+        }
+        yield break;
+    }
+
+    // Spiral attack
+    IEnumerator Spiral()
+    {
+        yield return StartCoroutine(Charge(0.5f));
+        for(int wave = 0; wave < 5; wave++)
+        {
+            StartCoroutine(Ring(12, wave * 15f, false));
+            yield return new WaitForSeconds(0.2f);
+        }
+        yield break;
+    }
+
+    IEnumerator AttackLoop()
+    {
+        yield return new WaitForSeconds(2.0f);
+        int attackIndex = 0;
+        while (true)
+        {
+            if(Vector3.Distance(transform.position, target.position) <= range)
+            {
+                if(Phase == 1)
+                {
+                    if(attackIndex % 2 == 0) yield return StartCoroutine(Burst());
+                    else yield return StartCoroutine(Fan());
+                }
+                else if(Phase == 2)
+                {
+                    if(attackIndex % 3 == 0) yield return StartCoroutine(Burst());
+                    else if(attackIndex % 3 == 1) yield return StartCoroutine(Fan());
+                    else yield return StartCoroutine(Ring(12, 0f, true));
+                }
+                else
+                {
+                    if(attackIndex % 2 == 0) yield return StartCoroutine(Spiral());
+                    else yield return StartCoroutine(Ring(12, 0f, true));
+                }
+                attackIndex++;
+            }
+            yield return new WaitForSeconds(attackPause);
+        }
+    }
+
+    IEnumerator Charge(float duration)
+    {
+        charge.gameObject.SetActive(true);
+        for(float t = 0f; t < duration; t += Time.deltaTime)
+        {
+            charge.localScale = Vector3.one * Mathf.Lerp(0f, chargeSize, t / duration);
+            yield return null;
+        }
+        charge.gameObject.SetActive(false);
+    }
+
+    IEnumerator FlashRoutine()
+    {
+        for(int i = 0; i < bodyRenderers.Length; i++)
+        {
+            bodyRenderers[i].material.color = flashColor;
+        }
+        yield return new WaitForSeconds(0.08f);
+        for(int i = 0; i < bodyRenderers.Length; i++)
+        {
+            bodyRenderers[i].material.color = originalColors[i];
+        }
+    }
+
+    public void Flash()
+    {
+        if(flashCoroutine != null) StopCoroutine(flashCoroutine);
+        flashCoroutine = StartCoroutine(FlashRoutine());
+    }
 
     void Awake()
     {
@@ -28,13 +140,23 @@ public class Boss : MonoBehaviour
             target = player.transform;
         }
         health = GetComponent<Health>();
+        originalColors = new Color[bodyRenderers.Length];
+        for(int i = 0; i < bodyRenderers.Length; i++)
+        {
+            originalColors[i] = bodyRenderers[i].material.color;
+        }
     }
 
     void OnEnable()
     {
         transform.position = startPosition;
-        nextFireTime = Time.time + 2.0f;
         wavePhase = 0f;
+        StartCoroutine(AttackLoop());
+        charge.gameObject.SetActive(false);
+        for(int i = 0; i < bodyRenderers.Length; i++)
+        {
+            bodyRenderers[i].material.color = originalColors[i];
+        }
     }
 
     // Start is called once before the first execution of Update after the MonoBehaviour is created
@@ -46,31 +168,11 @@ public class Boss : MonoBehaviour
     // Update is called once per frame
     void Update()
     {
-        bool phase2 = health.GetHealthFraction() < 0.5f;
-        float speed = phase2 ? phase2MoveSpeed : moveSpeed;
+        float speed = Phase >= 2 ? phase2MoveSpeed : moveSpeed;
         // Move the boss in a sine wave pattern on the x axis
         wavePhase += Time.deltaTime * speed;
         transform.position = startPosition + new Vector3(Mathf.Sin(wavePhase) * moveAmplitude, 0, 0);
         muzzle.LookAt(target);
-        if(Time.time >= nextFireTime && Vector3.Distance(transform.position, target.position) <= range)
-        {
-            // Fire a fan of 5 bullets
-            if(phase2)
-            {
-                Quaternion rotation;
-                for(int i = -2; i <= 2; i++)
-                {
-                    rotation = muzzle.rotation * Quaternion.Euler(0, i * spreadAngle, 0);
-                    Instantiate(bulletPrefab, muzzle.position, rotation);
-                }
-            }
-            // Fire a single bullet
-            else
-            {
-                Instantiate(bulletPrefab, muzzle.position, muzzle.rotation);
-            }
-            nextFireTime = Time.time + (phase2 ? phase2fireDelay : fireDelay);
-        }
     }
 
     public void Die()

@@ -10,6 +10,7 @@ public class Health : MonoBehaviour
     bool dead = false;
     BarrelRoll barrelRoll;
     public UnityEvent onDeath;
+    public UnityEvent onHit;
     public float respawnInvulnerability = 0f;
 
     public bool CanTakeDamage => !dead && Time.time >= invulnerableUntil &&
@@ -19,6 +20,7 @@ public class Health : MonoBehaviour
     {
         if (!CanTakeDamage) return;
         currentHealth -= damage;
+        onHit.Invoke();
         Debug.Log(gameObject.name + " took damage. Damage taken: " + damage + ". Current health: " + currentHealth);
         invulnerableUntil = Time.time + hitCooldown;
         if (currentHealth <= 0)

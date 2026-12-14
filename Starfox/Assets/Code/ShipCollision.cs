@@ -4,7 +4,6 @@ public class ShipCollision : MonoBehaviour
 {
     public int collisionDamage = 20;
     public Transform view;
-    public AudioClip impactSound;
     Health health;
     PlayerController movement;
     Vector3 cameraRest;
@@ -47,7 +46,6 @@ public class ShipCollision : MonoBehaviour
             Vector2 direction = side ? Vector2.right * Mathf.Sign(offset.x) : Vector2.up * Mathf.Sign(offset.y);
             movement.SetKnockback(direction * 16f);
             shakeRemaining = ShakeDuration;
-            GetComponent<AudioSource>().PlayOneShot(impactSound);
         }
         else if (other.gameObject.layer != LayerMask.NameToLayer("Enemy")) return;
 

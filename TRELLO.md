@@ -12,6 +12,7 @@ S5 · Jun Zhe · Add hit, explosion and pickup effects with camera shake
 S5 · Jun Zhe · Add respawn transitions and checkpoint rings
 S5 · Daiwei · Replace placeholder cubes with consistent low-poly or voxel models
 S5 · Daiwei · Build the skybox and add music and sound effects
+S6 · Jun Zhe · Test the build, record bugs and retest keys 0–3
 S6 · Jun Zhe · Capture the one-minute demo.avi and check the 150 MB limit
 S6 · Daiwei · Write the Memòria with figures, references and methodology evidence
 S6 · Team · Verify info.txt, memoria.pdf, Binari, Projecte and demo.avi in the final zip

@@ -5,8 +5,6 @@ public class Pickup : MonoBehaviour
 {
     public enum Kind { SupplyRing, LaserUpgrade, Bomb }
     public Kind kind;
-    public Transform rim;
-    public AudioClip sound;
     public Color messageColor = Color.white;
     public int shieldAmount = 25;
 
@@ -31,7 +29,6 @@ public class Pickup : MonoBehaviour
     {
         if (player == null) return;
         age += Time.deltaTime;
-        rim.Rotate(0f, 0f, 90f * Time.deltaTime);
 
         if (collectedAt >= 0f)
         {
@@ -48,12 +45,13 @@ public class Pickup : MonoBehaviour
             return;
         }
 
-        const float travelTime = 0.4f;
-        float progress = Mathf.Clamp01(age / travelTime);
-        Vector3 position = Vector3.Lerp(origin, destination, Mathf.SmoothStep(0f, 1f, progress));
-        position.y += Mathf.Sin(progress * Mathf.PI) + 0.22f * Mathf.Sin(age * 3f);
-        transform.position = position;
-        if (!trigger.enabled && age >= travelTime) trigger.enabled = true;
+        if (!trigger.enabled)
+        {
+            const float travelTime = 0.4f;
+            float progress = Mathf.SmoothStep(0f, 1f, age / travelTime);
+            transform.position = Vector3.Lerp(origin, destination, progress);
+            if (age >= travelTime) trigger.enabled = true;
+        }
     }
 
     void OnTriggerEnter(Collider other)
@@ -83,6 +81,5 @@ public class Pickup : MonoBehaviour
         }
 
         FindAnyObjectByType<HUD>().ShowPickup(message, messageColor);
-        player.GetComponent<AudioSource>().PlayOneShot(sound);
     }
 }

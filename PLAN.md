@@ -18,8 +18,9 @@ VJ_2026-2027_Starfox/      <- git repo root (GitHub: Lexter356/VJ_2026-2027_Star
 2. Windows: **Smart App Control must be OFF**, otherwise Windows blocks Unity's compiled scripts.
 3. Project lives on the **Windows disk**, never inside WSL.
 4. Settings: Asset Serialization = Force Text, Version Control = Visible Meta Files, Active Input Handling = Input System (new).
-5. **Merge rule** — Work in separate scenes or prefabs. Only one person edits `Level.unity` per day.
-   Pull before opening Unity, then commit and push when you close it.
+5. **Merge rule:** never both edit the same `.unity` scene at once. Each person works in their own test
+   scene or in prefabs; only one person touches `Level.unity` per day. Pull before opening Unity, commit
+   + push when you close it.
 
 ---
 
@@ -41,7 +42,7 @@ Write these yourselves — this is the "what", not the "how".
 | `Spawner` / level layout | Enemies activate when the rail reaches their Z (avoid everything running from the start). | distance check vs rail Z |
 | `EnemyBase` + 3 enemies | e.g. **Turret** (static, aims & shoots), **Swooper** (flies a curve across screen), **Kamikaze** (charges player). | inheritance, `Vector3.MoveTowards` |
 | `Boss` | Phases (HP thresholds), weak points, attack patterns. Rail stops at boss arena. | state machine (enum + switch) |
-| `PickupDrop`, `Pickup` | Selected enemies drop a Supply Ring, Laser Upgrade or Bomb Refill. The item moves into a reachable lane and bobs while its rim spins. | `Health.onDeath`, `OnTriggerEnter` |
+| `PickupDrop`, `Pickup` | Selected enemies drop a Supply Ring, Laser Upgrade or Bomb Refill. The item moves into a reachable lane and stays there until collected or missed. | `Health.onDeath`, `OnTriggerEnter` |
 | `MovingHazard`, `ShipCollision` | Sliding doors and rotating bars follow the rail position. Collisions with solid obstacles cause damage, knockback and camera shake. | Kinematic rigidbodies, `OnTriggerStay` |
 | `HUD` | Shield bar, lives, bombs, boss HP bar. | uGUI + TextMeshPro, or UI Toolkit |
 | `AudioManager` | Music per scene + SFX one-shots. | `AudioSource.PlayOneShot` |
@@ -64,11 +65,11 @@ Status: ✅ done · 🔄 in progress · ⬜ to do. Updated 2026-12-12.
 | **3. Game loop** | ✅ GameManager, ✅ checkpoints, ✅ cheat keys 0–3, ✅ Health, lives, respawn on death, game over, ✅ key 0 reloads the scene, ✅ on respawn / keys 1–3: revive enemies after the checkpoint, reset bombs | ✅ 3rd enemy (Sprint 2), ✅ 3 pickups and laser reset, ✅ moving obstacles and collision feedback | ✅ Lose life → respawn at checkpoint, game over → menu |
 | **4. Boss + UI** | 🔄 Boss (rail stops, 2 phases, victory → credits), ✅ MainMenu, ✅ Credits, ✅ ESC → menu *(moved from Daiwei)* | ✅ HUD (shield, lives, bombs) *(done by Jun Zhe)* | Full run start → boss → win |
 | **5. Art & feel** | ⬜ Particles (explosions, hits, pickups), camera shake, death/respawn transitions, checkpoint rings | ⬜ Models (Blockbench/MagicaVoxel), skybox, music + SFX | No entity "just disappears" |
-| **6. Ship it** | ⬜ Build, demo.avi (OBS + HandBrake ≤150 MB) | ⬜ Memòria | Zip ready |
+| **6. Ship it** | ⬜ Bug hunt, build, demo.avi (OBS + HandBrake ≤150 MB) | ⬜ Memòria | Zip ready |
 
 ### Sprint 1 · Greybox
 
-Open [Level](Starfox/Assets/Scenes/Level.unity) and press Play. Edit the three sections in [Greybox.prefab](Starfox/Assets/Objects/Greybox/Greybox.prefab). Green arches mark checkpoints. The road and solid obstacles use plain surfaces. Both sides of the route are clear for future scenery.
+Open [Level](Starfox/Assets/Scenes/Level.unity) and press Play. Edit the three sections in [Greybox.prefab](Starfox/Assets/Objects/Greybox/Greybox.prefab). The original six obstacles (`Obstacle_0` to `Obstacle_5`) are separate root objects in Level at Z = 40–110. Green arches mark checkpoints.
 
 | Time | Rail Z | Section | Flight exercise |
 |---|---|---|---|
@@ -82,21 +83,23 @@ At 20 units/s, the temporary checkpoints are at 40 and 80 seconds. Keys 1 and 2 
 
 | Enemy | Count | HP | Behaviour |
 |---|---:|---:|---|
-| Turret | 8 | 15 | Tracks the ship and fires every 1.5 s while in range. |
-| Swooper | 12 | 10 | Weaves across the lane and fires once per pass. |
-| [Kamikaze](Starfox/Assets/Objects/Kamikaze.prefab) | 14 | 10 | Pulses for 0.9 s, locks the ship's X/Y and charges once. Contact costs 20 shield points. |
+| Turret | 8 | 30 | Tracks the ship and fires every 1.5 s while in range. |
+| Swooper | 12 | 20 | Weaves across the lane and fires once per pass. |
+| [Kamikaze](Starfox/Assets/Objects/Kamikaze.prefab) | 14 | 20 | Pulses for 0.9 s, locks the ship's X/Y and charges once. Contact costs 20 shield points. |
 
-The first red drone starts at Z = 100. One level-1 laser hit destroys a drone or Swooper. A turret takes two hits. To dodge a drone, move sideways after the second pulse or press Q/E just before impact. The three sections contain 11, 11 and 12 regular enemies. Keys 1 and 2 jump to the later sections. The boss has 300 HP.
+The first red drone starts at Z = 100. A drone or Swooper takes two level-1 laser hits. A turret takes three. To dodge a drone, move sideways after the second pulse or press Q/E just before impact. The three sections contain 11, 11 and 12 regular enemies. Keys 1 and 2 jump to the later sections. The boss has 300 HP.
 
 ### Sprint 3 · Pickups and moving obstacles
 
-Open [Level](Starfox/Assets/Scenes/Level.unity) and press Play. Shoot the first red drone and stay in the centre to collect the blue double chevron. The HUD should show LASER 2. Thirteen enemies have a `PickupDrop` component. Set its prefab and X/Y lane in the Inspector to change a drop. Only a kill triggers a drop.
+Open [Level](Starfox/Assets/Scenes/Level.unity) and press Play. Shoot the first red drone and stay in the centre to collect the blue Laser Upgrade. The HUD should show LASER 2. Thirteen enemies have a `PickupDrop` component. Set its prefab and X/Y lane in the Inspector to change a drop. Only a kill triggers a drop.
+
+Each [pickup prefab](Starfox/Assets/Objects/Loop/) keeps the `Pickup` script and sphere trigger on its root. To change the artwork, replace the mesh and material on the `Model` child. Scale the ring to the trigger diameter (2.7 units) and offset the child so the mesh bounds and trigger share a centre.
 
 | Pickup | Effect | First source |
 |---|---|---|
-| Blue double chevron | Single shot → twin shots → blue twin shots. Each beam deals 10 damage at levels 1–2 and 20 at level 3. | Kamikaze 100 |
-| Green cross | Restores up to 25 shield points, capped at 100. | Kamikaze 200 |
-| Gold bomb | Adds one bomb. | Turret at Z = 410 |
+| [Laser Upgrade](Starfox/Assets/Objects/Loop/Laser%20Upgrade.prefab) with two blue beams | Single shot → twin shots → blue twin shots. Each beam deals 10 damage at levels 1–2 and 20 at level 3. | Kamikaze 100 |
+| [Supply Ring](Starfox/Assets/Objects/Loop/Supply%20Ring.prefab) with a green heart | Restores up to 25 shield points, capped at 100. | Kamikaze 200 |
+| [Bomb +1](Starfox/Assets/Objects/Loop/Bomb%20Refill.prefab) with a red bomb icon | Adds one bomb. | Turret at Z = 410 |
 
 Passing a checkpoint keeps the upgrades. Death or keys 1–3 clear loose pickups and projectiles, restore three bombs and reset the laser to level 1.
 
@@ -153,4 +156,4 @@ Edit [Moving Hazards](Starfox/Assets/Objects/Loop/Moving%20Hazards.prefab) to ch
 
 ## 4. Rules to remember
 - Tutorials/courses OK for **learning**, must be cited in the bibliography. **No copied code.**
-- Every bug found by the professors costs points.
+- Every bug found by the professors costs points → keep a bug list, test with cheat keys.

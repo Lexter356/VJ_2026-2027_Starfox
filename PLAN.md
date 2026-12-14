@@ -43,7 +43,7 @@ Write these yourselves — this is the "what", not the "how".
 | `EnemyBase` + 3 enemies | e.g. **Turret** (static, aims & shoots), **Swooper** (flies a curve across screen), **Kamikaze** (charges player). | inheritance, `Vector3.MoveTowards` |
 | `Boss` | Phases (HP thresholds), weak points, attack patterns. Rail stops at boss arena. | state machine (enum + switch) |
 | `PickupDrop`, `Pickup` | Selected enemies drop a Supply Ring, Laser Upgrade or Bomb Refill. The item moves into a reachable lane and stays there until collected or missed. | `Health.onDeath`, `OnTriggerEnter` |
-| `MovingHazard`, `ShipCollision` | Sliding doors and rotating bars follow the rail position. Collisions with solid obstacles cause damage, knockback and camera shake. | Kinematic rigidbodies, `OnTriggerStay` |
+| `MovingHazard`, `ShipCollision` | Obstacles slide horizontally or vertically, rotate around Z, or combine vertical movement with rotation. Collisions cause damage, knockback and camera shake. | Kinematic rigidbodies, `OnTriggerStay` |
 | `HUD` | Shield bar, lives, bombs, boss HP bar. | uGUI + TextMeshPro, or UI Toolkit |
 | `AudioManager` | Music per scene + SFX one-shots. | `AudioSource.PlayOneShot` |
 | `CameraShake`, `HitFlash` | Game feel. | |
@@ -69,15 +69,15 @@ Status: ✅ done · 🔄 in progress · ⬜ to do. Updated 2026-12-12.
 
 ### Sprint 1 · Greybox
 
-Open [Level](Starfox/Assets/Scenes/Level.unity) and press Play. Edit the three sections in [Greybox.prefab](Starfox/Assets/Objects/Greybox/Greybox.prefab). The original six obstacles (`Obstacle_0` to `Obstacle_5`) are separate root objects in Level at Z = 40–110. Green arches mark checkpoints.
+Open [Level](Starfox/Assets/Scenes/Level.unity) and edit the sections in [Greybox.prefab](Starfox/Assets/Objects/Greybox/Greybox.prefab). At 30 units per second, each section takes 80 seconds.
 
-| Time | Rail Z | Section | Flight exercise |
+| Time | Rail Z | Section | Layout |
 |---|---|---|---|
-| 0–40 s | 0–800 | Launch docks | Centre the ship, weave left and right, then climb and dive. |
-| 40–80 s | 800–1600 | Aqueduct | Clear alternating beams and columns. |
-| 80–120 s | 1600–2400 | Crossing | Combine vertical and lateral movement before the arena. |
+| 0–80 s | 0–2400 | Part 1 | Open lane with kerbs |
+| 80–160 s | 2400–4800 | Part 2 | Columns, overhead barriers and moving hazards |
+| 160–240 s | 4800–7200 | Part 3 | Covered corridor leading to the boss |
 
-At 20 units/s, the temporary checkpoints are at 40 and 80 seconds. Keys 1 and 2 jump to those gates. Key 3 jumps to Z = 2370, just before the rail stops at 2400. Key 0 reloads the level. Extend the course and retime the checkpoints and boss for the final five-minute version.
+Keys 1 and 2 jump to the checkpoint gates at Z = 2400 and 4800. Key 3 jumps to Z = 7170. Key 0 reloads the level.
 
 ### Sprint 2 · Combat
 
@@ -85,7 +85,10 @@ At 20 units/s, the temporary checkpoints are at 40 and 80 seconds. Keys 1 and 2 
 |---|---:|---:|---|
 | Turret | 8 | 30 | Tracks the ship and fires every 1.5 s while in range. |
 | Swooper | 12 | 20 | Weaves across the lane and fires once per pass. |
+| [Striker](Starfox/Assets/Objects/Striker.prefab) | 1 | 20 | Yellow Swooper variant. Flies straight at 50 units/s without shooting. |
 | [Kamikaze](Starfox/Assets/Objects/Kamikaze.prefab) | 14 | 20 | Pulses for 0.9 s, locks the ship's X/Y and charges once. Contact costs 20 shield points. |
+
+The yellow Striker starts at Z = 180. Its overrides are `Speed = 50`, `Weave Amplitude = 0` and `Fire Distance = 0`.
 
 The first red drone starts at Z = 100. A drone or Swooper takes two level-1 laser hits. A turret takes three. To dodge a drone, move sideways after the second pulse or press Q/E just before impact. The three sections contain 11, 11 and 12 regular enemies. Keys 1 and 2 jump to the later sections. The boss has 300 HP.
 
@@ -103,7 +106,14 @@ Each [pickup prefab](Starfox/Assets/Objects/Loop/) keeps the `Pickup` script and
 
 Passing a checkpoint keeps the upgrades. Death or keys 1–3 clear loose pickups and projectiles, restore three bombs and reset the laser to level 1.
 
-Edit [Moving Hazards](Starfox/Assets/Objects/Loop/Moving%20Hazards.prefab) to change the doors at Z = 160, 1020 and 2160 or the rotating bars at Z = 260, 1360 and 1820. The centre lane clears all six. Hitting a solid obstacle costs 20 shield points, pushes the ship back and shakes the camera for 0.2 s. A barrel roll protects against the hit.
+Parts 2 and 3 share the [Moving Hazard prefab](Starfox/Assets/Objects/Greybox/Moving%20Hazard.prefab). Duplicate an instance and choose its `Motion` in the Inspector.
+
+- `Vertical` moves up and down. `Amplitude` sets the distance above and below the starting height. `Period` sets the seconds per cycle.
+- `Rotate` spins around the local Z axis. `Rotation Speed` is in degrees per second. Use a negative value to reverse direction.
+- `Vertical And Rotate` combines both movements.
+- `Horizontal` slides left and right along X. In `Greybox > Part 3 > Horizontal Hazard`, the pillar moves from X = −6 to X = 6 and back every 4 seconds. Press 2 to start at the checkpoint, 120 units before the pillar.
+
+Hitting a solid obstacle costs 20 shield points, pushes the ship back and shakes the camera for 0.2 s. A barrel roll protects against the hit.
 
 **Interfaces agreed between us** (so our scripts fit together):
 - `Health` (on the player and on every enemy): `TakeDamage(int amount)`, `Heal(int amount)`, `ResetHealth()`, and an `onDeath` event set in the Inspector. Ignores damage while the object's `BarrelRoll.isRolling` is true.
@@ -137,6 +147,7 @@ Edit [Moving Hazards](Starfox/Assets/Objects/Loop/Moving%20Hazards.prefab) to ch
 - [ ] 3 screens: menu, play, credits
 - [ ] Sound and music
 - [x] Keys 0/1/2/3 → start, checkpoint 1, checkpoint 2, boss
+- [x] Hold Left Shift to move the rail at 10x speed in the Unity Editor or a Development Build. Release to resume normal flight.
 
 ### Interactivity & art (4 pts)
 - [ ] Every interaction has sound + visual (particles/animation): hits, pickups, deaths, checkpoints

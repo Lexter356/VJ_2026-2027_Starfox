@@ -3,35 +3,36 @@ using UnityEngine;
 [RequireComponent(typeof(Rigidbody))]
 public class MovingHazard : MonoBehaviour
 {
-    [Tooltip("Travel from the open position to the closed position.")]
-    public Vector3 slide;
-    [Tooltip("Degrees of rotation per unit of rail travel.")]
-    public float spin;
-    [Min(1f)] public float cycleLength = 60f;
+    public enum Motion { Vertical, Rotate, VerticalAndRotate, Horizontal }
+
+    public Motion motion = Motion.Vertical;
+    [Min(0f)] public float amplitude = 5f;
+    [Min(0.1f)] public float period = 2f;
+    [Tooltip("Degrees per second around the Z axis. Use a negative value to reverse direction.")]
+    public float rotationSpeed = 90f;
 
     Rigidbody body;
-    Transform rail;
     Vector3 origin;
-    Quaternion initialRotation;
 
     void Awake()
     {
         body = GetComponent<Rigidbody>();
-        rail = FindAnyObjectByType<RailMover>().transform;
         origin = body.position;
-        initialRotation = body.rotation;
     }
 
     void FixedUpdate()
     {
-        // Rail distance gives the same timing on every approach, including retries.
-        float distance = rail.position.z - origin.z;
-        if (slide != Vector3.zero)
+        if (motion != Motion.Rotate)
         {
-            float closed = 0.5f + 0.5f * Mathf.Cos(distance * 2f * Mathf.PI / cycleLength);
-            body.MovePosition(origin + slide * closed);
+            float offset = amplitude * Mathf.Sin(2f * Mathf.PI * Time.fixedTime / period);
+            Vector3 axis = motion == Motion.Horizontal ? Vector3.right : Vector3.up;
+            body.MovePosition(origin + axis * offset);
         }
-        if (spin != 0f)
-            body.MoveRotation(initialRotation * Quaternion.AngleAxis(distance * spin, Vector3.forward));
+
+        if (motion == Motion.Rotate || motion == Motion.VerticalAndRotate)
+        {
+            float angle = rotationSpeed * Time.fixedDeltaTime;
+            body.MoveRotation(body.rotation * Quaternion.AngleAxis(angle, Vector3.forward));
+        }
     }
 }

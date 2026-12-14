@@ -49,6 +49,7 @@ public class HUD : MonoBehaviour
             bossFill.fillAmount = bossFraction;
             if(bossFraction <= 0.5f) bossFill.color = Color.Lerp(Color.red, Color.yellow, bossFraction * 2f);
             else bossFill.color = Color.Lerp(Color.green, Color.yellow, (1f - bossFraction) * 2f);
+            if(bossHealth.invulnerable) bossFill.color = Color.gray;
         }
     }
 }

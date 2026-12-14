@@ -16,6 +16,7 @@ public class Boss : MonoBehaviour
     public float chargeSize = 3.0f;
     public Renderer[] bodyRenderers;
     public Color flashColor = Color.white;
+    public Health[] arms;
     Color[] originalColors;
     Coroutine flashCoroutine;
     Transform target;
@@ -24,6 +25,15 @@ public class Boss : MonoBehaviour
     GameObject player;
     float wavePhase = 0f;
     int Phase => health.GetHealthFraction() <= 0.25f ? 3 : health.GetHealthFraction() <= 0.5f ? 2 : 1;
+    
+    bool ArmsAlive()
+    {
+        foreach(Health arm in arms)
+        {
+            if(arm.gameObject.activeSelf) return true;
+        }
+        return false;
+    }
     
     // Burst attack
     IEnumerator Burst()
@@ -157,6 +167,11 @@ public class Boss : MonoBehaviour
         {
             bodyRenderers[i].material.color = originalColors[i];
         }
+        foreach(Health arm in arms)
+        {
+            arm.gameObject.SetActive(true);
+            arm.ResetHealth();
+        }
     }
 
     // Start is called once before the first execution of Update after the MonoBehaviour is created
@@ -168,6 +183,7 @@ public class Boss : MonoBehaviour
     // Update is called once per frame
     void Update()
     {
+        health.invulnerable = ArmsAlive();
         float speed = Phase >= 2 ? phase2MoveSpeed : moveSpeed;
         // Move the boss in a sine wave pattern on the x axis
         wavePhase += Time.deltaTime * speed;

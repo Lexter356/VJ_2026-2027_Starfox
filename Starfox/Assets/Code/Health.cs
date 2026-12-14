@@ -12,9 +12,10 @@ public class Health : MonoBehaviour
     public UnityEvent onDeath;
     public UnityEvent onHit;
     public float respawnInvulnerability = 0f;
+    public bool invulnerable = false;
 
     public bool CanTakeDamage => !dead && Time.time >= invulnerableUntil &&
-        (barrelRoll == null || !barrelRoll.isRolling);
+        (barrelRoll == null || !barrelRoll.isRolling) && !invulnerable;
 
     public void TakeDamage(int damage)
     {

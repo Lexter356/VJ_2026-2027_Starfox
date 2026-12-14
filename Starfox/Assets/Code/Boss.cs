@@ -25,6 +25,8 @@ public class Boss : MonoBehaviour
     GameObject player;
     float wavePhase = 0f;
     int Phase => health.GetHealthFraction() <= 0.25f ? 3 : health.GetHealthFraction() <= 0.5f ? 2 : 1;
+    Vector3 dashOffset = Vector3.zero;
+    public float dashDistance = 30f;
     
     bool ArmsAlive()
     {
@@ -102,8 +104,9 @@ public class Boss : MonoBehaviour
                 }
                 else
                 {
-                    if(attackIndex % 2 == 0) yield return StartCoroutine(Spiral());
-                    else yield return StartCoroutine(Ring(12, 0f, true));
+                    if(attackIndex % 3 == 0) yield return StartCoroutine(Spiral());
+                    else if(attackIndex % 3 == 1) yield return StartCoroutine(Ring(12, 0f, true));
+                    else yield return StartCoroutine(Dash());
                 }
                 attackIndex++;
             }
@@ -133,6 +136,25 @@ public class Boss : MonoBehaviour
         {
             bodyRenderers[i].material.color = originalColors[i];
         }
+    }
+
+    IEnumerator MoveDash(float fromZ, float toZ, float duration)
+    {
+        for(float t = 0f; t < duration; t += Time.deltaTime)
+        {
+            dashOffset.z = Mathf.Lerp(fromZ, toZ, t / duration);
+            yield return null;
+        }
+        dashOffset.z = toZ;
+    }
+
+    IEnumerator Dash()
+    {
+        yield return StartCoroutine(Charge(0.6f));
+        yield return StartCoroutine(MoveDash(0f, -dashDistance, 0.4f));
+        StartCoroutine(Ring(12, 0f, false));
+        yield return new WaitForSeconds(0.3f);
+        yield return StartCoroutine(MoveDash(-dashDistance, 0f, 0.8f));
     }
 
     public void Flash()
@@ -172,6 +194,7 @@ public class Boss : MonoBehaviour
             arm.gameObject.SetActive(true);
             arm.ResetHealth();
         }
+        dashOffset = Vector3.zero;
     }
 
     // Start is called once before the first execution of Update after the MonoBehaviour is created
@@ -187,7 +210,7 @@ public class Boss : MonoBehaviour
         float speed = Phase >= 2 ? phase2MoveSpeed : moveSpeed;
         // Move the boss in a sine wave pattern on the x axis
         wavePhase += Time.deltaTime * speed;
-        transform.position = startPosition + new Vector3(Mathf.Sin(wavePhase) * moveAmplitude, 0, 0);
+        transform.position = startPosition + new Vector3(Mathf.Sin(wavePhase) * moveAmplitude, 0, 0) + dashOffset;
         muzzle.LookAt(target);
     }
 

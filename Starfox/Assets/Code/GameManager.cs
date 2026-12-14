@@ -6,6 +6,8 @@ using System.Collections;
 
 public class GameManager : MonoBehaviour
 {
+    enum GameState {Playing, Dying, Won};
+
     public Transform rail;
     public Transform player;
     // Checkpoints
@@ -24,6 +26,11 @@ public class GameManager : MonoBehaviour
     public RailMover railMover;
     public Explosion explosionPrefab;
     bool busy = false;
+    public ParticleSystem checkpointBurstPrefab;
+    public HUD hud;
+    GameState state = GameState.Playing;
+    public GameObject pausePanel;
+    bool paused = false;
 
     IEnumerator DeathSequence()
     {
@@ -37,6 +44,7 @@ public class GameManager : MonoBehaviour
         {
             Respawn();
             SetPlayerActive(true);
+            state = GameState.Playing;
             // Fade back in over 0.5 seconds
             yield return StartCoroutine(screenFader.FadeTo(0f, 0.5f));
             busy = false;
@@ -59,8 +67,26 @@ public class GameManager : MonoBehaviour
         busy = false;
     }
 
+    IEnumerator VictorySequence()
+    {
+        busy = true;
+        yield return new WaitForSeconds(2f);
+        yield return StartCoroutine(screenFader.FadeTo(1f, 1f));
+        SceneManager.LoadScene("Credits");
+    }
+
+    void SetControlsEnabled(bool enabled)
+    {
+        foreach (MonoBehaviour control in playerControls)
+        {
+            control.enabled = enabled;
+        }
+    }
+
     public void PlayerDied()
     {
+        if(state != GameState.Playing) return;
+        state = GameState.Dying;
         StopAllCoroutines();
         lives--;
         Debug.Log("Player died! Lives remaining: " + lives);
@@ -82,13 +108,19 @@ public class GameManager : MonoBehaviour
         if(lastCheckpoint < 2 && rail.position.z >= points[lastCheckpoint + 1].position.z)
         {
             lastCheckpoint++;
+            Instantiate(checkpointBurstPrefab, player.position, Quaternion.identity, player);
+            hud.ShowPickup("CHECKPOINT", Color.green);
             Debug.Log("Checkpoint " + lastCheckpoint + " reached!");
         }
 
         if(Keyboard.current.escapeKey.wasPressedThisFrame)
         {
-            SceneManager.LoadScene("MainMenu");
+            if(state == GameState.Won) return;
+            else if(paused) Resume();
+            else Pause();
         }
+
+        if(paused) return;
 
         if(busy) return;
 
@@ -172,23 +204,45 @@ public class GameManager : MonoBehaviour
     // Called when the boss is defeated
     public void BossDefeated()
     {
+        if(state != GameState.Playing) return;
+        state = GameState.Won;
         Debug.Log("Boss defeated!");
-        Invoke(nameof(GoToCredits), 3f);
-    }
-
-    // Loads the credits scene
-    void GoToCredits()
-    {
-        SceneManager.LoadScene("Credits");
+        StartCoroutine(VictorySequence());
     }
 
     void SetPlayerActive(bool active)
     {
-        foreach (MonoBehaviour control in playerControls)
-        {
-            control.enabled = active;
-        }
+        SetControlsEnabled(active);
         playerModel.SetActive(active);
         railMover.enabled = active;
+    }
+
+    // Pauses the game and shows the pause menu
+    void Pause()
+    {
+        paused = true;
+        Time.timeScale = 0f;
+        pausePanel.SetActive(true);
+        SetControlsEnabled(false);
+        Cursor.visible = true;
+        Cursor.lockState = CursorLockMode.None;
+    }
+
+    // Resumes the game and hides the pause menu
+    public void Resume()
+    {
+        paused = false;
+        Time.timeScale = 1f;
+        pausePanel.SetActive(false);
+        if(state == GameState.Playing) SetControlsEnabled(true);
+        Cursor.visible = false;
+        Cursor.lockState = CursorLockMode.Confined;
+    }
+
+    // Quits to the main menu from the pause menu
+    public void QuitToMenu()
+    {
+        Time.timeScale = 1f;
+        SceneManager.LoadScene("MainMenu");
     }
 }

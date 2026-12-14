@@ -10,15 +10,18 @@ public class Health : MonoBehaviour
     bool dead = false;
     BarrelRoll barrelRoll;
     public UnityEvent onDeath;
+    public UnityEvent onHit;
     public float respawnInvulnerability = 0f;
+    public bool invulnerable = false;
 
     public bool CanTakeDamage => !dead && Time.time >= invulnerableUntil &&
-        (barrelRoll == null || !barrelRoll.isRolling);
+        (barrelRoll == null || !barrelRoll.isRolling) && !invulnerable;
 
     public void TakeDamage(int damage)
     {
         if (!CanTakeDamage) return;
         currentHealth -= damage;
+        onHit.Invoke();
         Debug.Log(gameObject.name + " took damage. Damage taken: " + damage + ". Current health: " + currentHealth);
         invulnerableUntil = Time.time + hitCooldown;
         if (currentHealth <= 0)

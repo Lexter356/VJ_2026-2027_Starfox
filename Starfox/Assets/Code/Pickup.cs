@@ -7,6 +7,7 @@ public class Pickup : MonoBehaviour
     public Kind kind;
     public Color messageColor = Color.white;
     public int shieldAmount = 25;
+    public ParticleSystem burstPrefab;
 
     Transform player;
     SphereCollider trigger;
@@ -29,6 +30,9 @@ public class Pickup : MonoBehaviour
     {
         if (player == null) return;
         age += Time.deltaTime;
+
+        // Spin the item slowly so it reads as a collectible
+        transform.Rotate(0f, 90f * Time.deltaTime, 0f);
 
         if (collectedAt >= 0f)
         {
@@ -81,5 +85,9 @@ public class Pickup : MonoBehaviour
         }
 
         FindAnyObjectByType<HUD>().ShowPickup(message, messageColor);
+
+        ParticleSystem burst = Instantiate(burstPrefab, transform.position, Quaternion.identity, player);
+        var main = burst.main;
+        main.startColor = messageColor;
     }
 }

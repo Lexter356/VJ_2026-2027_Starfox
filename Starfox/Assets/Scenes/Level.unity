@@ -9595,8 +9595,13 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 00eadbec36136904584f0eb0fe60ebc7, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::NewMonoBehaviourScript
-  aimDistance: 50
+  aimDistance: 120
+  minAimDistance: 20
+  aimRange: 260
   crosshair: {fileID: 1696850684}
+  aimMask:
+    serializedVersion: 2
+    m_Bits: 257
 --- !u!114 &2143161352
 MonoBehaviour:
   m_ObjectHideFlags: 0

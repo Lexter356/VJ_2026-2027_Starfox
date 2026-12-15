@@ -8,14 +8,14 @@ public class Kamikaze : MonoBehaviour
     [Min(1f)] public float chargeSpeed = 32f;
     [Min(1f)] public float lateralSpeed = 20f;
     public int impactDamage = 20;
-    public Transform rotor;
-    public Transform core;
+    public Material activeMaterial;
     public Explosion explosionPrefab;
 
     Rigidbody body;
     Transform player;
     Vector3 startPosition;
-    Vector3 coreSize;
+    Renderer model;
+    Material idleMaterial;
     Vector2 lockedLane;
     float warningElapsed;
 
@@ -23,7 +23,8 @@ public class Kamikaze : MonoBehaviour
     {
         body = GetComponent<Rigidbody>();
         startPosition = transform.position;
-        coreSize = core.localScale;
+        model = GetComponentInChildren<Renderer>();
+        idleMaterial = model.sharedMaterial;
         var ship = GameObject.FindWithTag("Player");
         if (ship != null) player = ship.transform;
     }
@@ -32,8 +33,7 @@ public class Kamikaze : MonoBehaviour
     {
         body.position = startPosition;
         warningElapsed = 0f;
-        core.localScale = coreSize;
-        rotor.localRotation = Quaternion.identity;
+        model.sharedMaterial = idleMaterial;
     }
 
     void FixedUpdate()
@@ -52,11 +52,8 @@ public class Kamikaze : MonoBehaviour
         float dt = Time.fixedDeltaTime;
         if (warningElapsed < warningTime)
         {
-            // Pulse twice before committing to the player's current lane.
+            if (warningElapsed == 0f) model.sharedMaterial = activeMaterial;
             warningElapsed += dt;
-            float progress = Mathf.Clamp01(warningElapsed / warningTime);
-            core.localScale = coreSize * (1f + 0.7f * Mathf.Abs(Mathf.Sin(progress * 2f * Mathf.PI)));
-            rotor.Rotate(0f, 0f, 180f * dt);
             if (warningElapsed >= warningTime) lockedLane = player.position;
             return;
         }
@@ -64,7 +61,6 @@ public class Kamikaze : MonoBehaviour
         // Never retarget during the dash. A sidestep after the warning is safe.
         Vector2 lane = Vector2.MoveTowards(position, lockedLane, lateralSpeed * dt);
         body.MovePosition(new Vector3(lane.x, lane.y, position.z - chargeSpeed * dt));
-        rotor.Rotate(0f, 0f, 420f * dt);
     }
 
     void OnTriggerEnter(Collider other)

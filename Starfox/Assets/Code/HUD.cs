@@ -34,10 +34,10 @@ public class HUD : MonoBehaviour
     {
         float fraction = playerHealth.GetHealthFraction();
         shieldFill.fillAmount = fraction;
-        livesText.text = "x " + gameManager.lives;
-        bombsText.text = "BOMBS " + playerWeapons.GetBombs();
-        laserText.text = "LASER " + playerWeapons.LaserLevel;
-        laserText.color = playerWeapons.LaserLevel == 3 ? Color.cyan : Color.white;
+        livesText.text = "Lives: " + gameManager.lives;
+        bombsText.text = "Bombs: " + playerWeapons.GetBombs();
+        laserText.text = "Laser: " + playerWeapons.LaserLevel;
+        laserText.color = Color.cyan;
         pickupText.alpha = Mathf.Clamp01((messageUntil - Time.time) * 3f);
         shieldFill.color = Color.Lerp(Color.red, Color.green, fraction);
 

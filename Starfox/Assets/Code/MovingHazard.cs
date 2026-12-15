@@ -3,13 +3,13 @@ using UnityEngine;
 [RequireComponent(typeof(Rigidbody))]
 public class MovingHazard : MonoBehaviour
 {
-    public enum Motion { Vertical, Rotate, VerticalAndRotate, Horizontal }
+    public enum Motion { Vertical, Rotate, Horizontal }
 
     public Motion motion = Motion.Vertical;
     [Min(0f)] public float amplitude = 5f;
     [Min(0.1f)] public float period = 2f;
-    [Tooltip("Degrees per second around the Z axis. Use a negative value to reverse direction.")]
     public float rotationSpeed = 90f;
+    [Range(0f, 1f)] public float phaseOffset = 0f;
 
     Rigidbody body;
     Vector3 origin;
@@ -24,15 +24,14 @@ public class MovingHazard : MonoBehaviour
     {
         if (motion != Motion.Rotate)
         {
-            float offset = amplitude * Mathf.Sin(2f * Mathf.PI * Time.fixedTime / period);
+            float movement = amplitude * Mathf.Sin(2f * Mathf.PI * (Time.fixedTime / period + phaseOffset));
             Vector3 axis = motion == Motion.Horizontal ? Vector3.right : Vector3.up;
-            body.MovePosition(origin + axis * offset);
+            body.MovePosition(origin + axis * movement);
         }
-
-        if (motion == Motion.Rotate || motion == Motion.VerticalAndRotate)
+        else
         {
-            float angle = rotationSpeed * Time.fixedDeltaTime;
-            body.MoveRotation(body.rotation * Quaternion.AngleAxis(angle, Vector3.forward));
+            float rotation = rotationSpeed * Time.fixedDeltaTime + phaseOffset;
+            body.MoveRotation(body.rotation * Quaternion.AngleAxis(rotation, Vector3.forward));
         }
     }
 }

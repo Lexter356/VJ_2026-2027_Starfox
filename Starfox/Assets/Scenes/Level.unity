@@ -2878,7 +2878,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 6043508928082806637, guid: 528628a1d9552c94bb1c04363fad83ed, type: 3}
       propertyPath: maxHealth
-      value: 60
+      value: 400
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -5190,7 +5190,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 042c6aed08a159e43802b75f0087c984, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Health
-  maxHealth: 300
+  maxHealth: 3000
   hitCooldown: 0
   onDeath:
     m_PersistentCalls:
@@ -8614,7 +8614,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 6043508928082806637, guid: 528628a1d9552c94bb1c04363fad83ed, type: 3}
       propertyPath: maxHealth
-      value: 60
+      value: 400
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []

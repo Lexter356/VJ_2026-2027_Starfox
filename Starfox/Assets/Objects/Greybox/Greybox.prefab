@@ -32977,8 +32977,12 @@ PrefabInstance:
       value: Moving Hazard
       objectReference: {fileID: 0}
     - target: {fileID: 2421756070736117997, guid: 3da9ec2db74123b46831ce4151533f2d, type: 3}
+      propertyPath: amplitude
+      value: 5
+      objectReference: {fileID: 0}
+    - target: {fileID: 2421756070736117997, guid: 3da9ec2db74123b46831ce4151533f2d, type: 3}
       propertyPath: phaseOffset
-      value: 90
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 2707242573072301721, guid: 3da9ec2db74123b46831ce4151533f2d, type: 3}
       propertyPath: m_LocalScale.x
@@ -32990,7 +32994,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 2707242573072301721, guid: 3da9ec2db74123b46831ce4151533f2d, type: 3}
       propertyPath: m_LocalPosition.y
-      value: -1
+      value: 2
       objectReference: {fileID: 0}
     - target: {fileID: 2707242573072301721, guid: 3da9ec2db74123b46831ce4151533f2d, type: 3}
       propertyPath: m_LocalPosition.z
@@ -33131,6 +33135,10 @@ PrefabInstance:
     - target: {fileID: 1513249603456625950, guid: 3da9ec2db74123b46831ce4151533f2d, type: 3}
       propertyPath: m_Name
       value: Moving Hazard (1)
+      objectReference: {fileID: 0}
+    - target: {fileID: 2421756070736117997, guid: 3da9ec2db74123b46831ce4151533f2d, type: 3}
+      propertyPath: amplitude
+      value: 5
       objectReference: {fileID: 0}
     - target: {fileID: 2707242573072301721, guid: 3da9ec2db74123b46831ce4151533f2d, type: 3}
       propertyPath: m_LocalScale.x
@@ -36112,7 +36120,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 2707242573072301721, guid: 3da9ec2db74123b46831ce4151533f2d, type: 3}
       propertyPath: m_LocalPosition.y
-      value: -4
+      value: 14
       objectReference: {fileID: 0}
     - target: {fileID: 2707242573072301721, guid: 3da9ec2db74123b46831ce4151533f2d, type: 3}
       propertyPath: m_LocalPosition.z
@@ -37793,6 +37801,10 @@ PrefabInstance:
     - target: {fileID: 1513249603456625950, guid: 3da9ec2db74123b46831ce4151533f2d, type: 3}
       propertyPath: m_Name
       value: Moving Hazard (2)
+      objectReference: {fileID: 0}
+    - target: {fileID: 2421756070736117997, guid: 3da9ec2db74123b46831ce4151533f2d, type: 3}
+      propertyPath: amplitude
+      value: 5
       objectReference: {fileID: 0}
     - target: {fileID: 2707242573072301721, guid: 3da9ec2db74123b46831ce4151533f2d, type: 3}
       propertyPath: m_LocalScale.x

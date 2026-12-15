@@ -7,7 +7,7 @@ public class PlayerWeapons : MonoBehaviour
     public GameObject laserPrefab;
     public GameObject bombPrefab;
     public Material blueLaserMaterial;
-    public int LaserLevel { get; private set; } = 1;
+    public int LaserLevel = 1;
     public int startBombs = 3;
     // The point from which the laser will be fired
     public Transform firePoint;
@@ -26,7 +26,7 @@ public class PlayerWeapons : MonoBehaviour
     // Upgrades the player's laser weapon, increasing its level by 1, up to a maximum of 3
     public void UpgradeLaser()
     {
-        LaserLevel = Mathf.Min(3, LaserLevel + 1);
+        LaserLevel = Mathf.Min(4, LaserLevel + 1);
     }
 
     // Adds a bomb to the player's inventory, increasing the bomb count by 1
@@ -51,9 +51,9 @@ public class PlayerWeapons : MonoBehaviour
     {
         Vector3 position = firePoint.position + firePoint.right * offset;
         var shot = Instantiate(laserPrefab, position, firePoint.rotation);
-        if (LaserLevel == 3)
+        shot.GetComponent<Laser>().damage = 5 * (LaserLevel - 1) + (LaserLevel < 3 ? 10 : 0);
+        if (LaserLevel == 2 || LaserLevel == 4)
         {
-            shot.GetComponent<Laser>().damage *= 2;
             shot.GetComponent<Renderer>().sharedMaterial = blueLaserMaterial;
         }
     }
@@ -63,7 +63,10 @@ public class PlayerWeapons : MonoBehaviour
         // Shoot a laser when the left mouse button is pressed and the fire rate allows it
         if(Mouse.current.leftButton.isPressed && Time.time >= nextFireTime)
         {
-            if (LaserLevel == 1) FireLaser(0f);
+            if (LaserLevel < 3)
+            {
+                FireLaser(0f);   
+            }
             else
             {
                 FireLaser(-0.45f);

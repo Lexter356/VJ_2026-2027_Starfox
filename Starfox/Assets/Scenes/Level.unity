@@ -2878,7 +2878,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 6043508928082806637, guid: 528628a1d9552c94bb1c04363fad83ed, type: 3}
       propertyPath: maxHealth
-      value: 100
+      value: 400
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -5292,7 +5292,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 042c6aed08a159e43802b75f0087c984, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Health
-  maxHealth: 2500
+  maxHealth: 3000
   hitCooldown: 0
   onDeath:
     m_PersistentCalls:
@@ -8716,7 +8716,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 6043508928082806637, guid: 528628a1d9552c94bb1c04363fad83ed, type: 3}
       propertyPath: maxHealth
-      value: 100
+      value: 400
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -15728,8 +15728,13 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 00eadbec36136904584f0eb0fe60ebc7, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::NewMonoBehaviourScript
-  aimDistance: 60
+  aimDistance: 120
+  minAimDistance: 20
+  aimRange: 260
   crosshair: {fileID: 1696850684}
+  aimMask:
+    serializedVersion: 2
+    m_Bits: 257
 --- !u!114 &2143161352
 MonoBehaviour:
   m_ObjectHideFlags: 0

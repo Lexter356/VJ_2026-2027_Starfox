@@ -31,6 +31,7 @@ public class GameManager : MonoBehaviour
     GameState state = GameState.Playing;
     public GameObject pausePanel;
     bool paused = false;
+    Health[] enemyHealths;
 
     IEnumerator DeathSequence()
     {
@@ -96,9 +97,10 @@ public class GameManager : MonoBehaviour
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
     {
-        for(int i = 0; i < enemies.childCount; i++)
+        enemyHealths = enemies.GetComponentsInChildren<Health>(true);
+        for(int i = 0; i < enemyHealths.Length; i++)
         {
-            enemyStartZ.Add(enemies.GetChild(i).position.z);
+            enemyStartZ.Add(enemyHealths[i].transform.position.z);
         }
     }
 
@@ -157,18 +159,13 @@ public class GameManager : MonoBehaviour
         lastCheckpoint = Mathf.Min(index, 2);
 
         // Reset enemies that are ahead of the checkpoint
-        for(int i = 0; i < enemies.childCount; i++)
+        for(int i = 0; i < enemyHealths.Length; i++)
         {
-            Transform enemy = enemies.GetChild(i);
             if(enemyStartZ[i] > points[index].position.z)
             {
-                enemy.gameObject.SetActive(false);
-                enemy.gameObject.SetActive(true);
-                Health enemyHealth = enemy.GetComponent<Health>();
-                if(enemyHealth != null)
-                {
-                    enemyHealth.ResetHealth();
-                }
+                enemyHealths[i].gameObject.SetActive(false);
+                enemyHealths[i].gameObject.SetActive(true);
+                enemyHealths[i].ResetHealth();
             }
 
         }

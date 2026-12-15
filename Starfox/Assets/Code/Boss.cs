@@ -3,12 +3,14 @@ using System.Collections;
 
 public class Boss : MonoBehaviour
 {
+    public Vector2 moveRange = new Vector2(10, 2);
+    public float minMoveDistance = 5f;
+    public float moveTime = 0.8f;
+    public float phase2MoveTime = 0.5f;
+    Vector3 moveOffset, moveTarget, moveVelocity;
     public Transform muzzle;
     public EnemyBullet bulletPrefab;
     public Explosion explosionPrefab;
-    public float moveAmplitude = 10.0f;
-    public float moveSpeed = 1.0f;
-    public float phase2MoveSpeed = 2.0f;
     public float spreadAngle = 15.0f;
     public float range = 120.0f;
     public float attackPause = 1.0f;
@@ -23,7 +25,6 @@ public class Boss : MonoBehaviour
     Health health;
     Vector3 startPosition;
     GameObject player;
-    float wavePhase = 0f;
     // Current phase from the health fraction: 1 above 50%, 2 down to 25%, 3 below
     int Phase => health.GetHealthFraction() <= 0.25f ? 3 : health.GetHealthFraction() <= 0.5f ? 2 : 1;
     // Extra offset added to the position during the dash (phase 3)
@@ -196,6 +197,16 @@ public class Boss : MonoBehaviour
         flashCoroutine = StartCoroutine(FlashRoutine());
     }
 
+    void PickMoveTarget()
+    {
+        moveTarget = new Vector3 (Random.Range(-moveRange.x, moveRange.x), Random.Range(-moveRange.y, moveRange.y), 0);
+        // Pick again if the point is too close, to avoid tiny moves
+        while(Vector3.Distance(moveTarget, moveOffset) < minMoveDistance)
+        {
+            moveTarget = new Vector3 (Random.Range(-moveRange.x, moveRange.x), Random.Range(-moveRange.y, moveRange.y), 0);
+        }
+    }
+
     void Awake()
     {
         startPosition = transform.position;
@@ -216,7 +227,9 @@ public class Boss : MonoBehaviour
     void OnEnable()
     {
         transform.position = startPosition;
-        wavePhase = 0f;
+        moveOffset = Vector3.zero;
+        moveVelocity = Vector3.zero;
+        PickMoveTarget();
         // Disabling stops all coroutines, so start the attack loop again
         StartCoroutine(AttackLoop());
         // Clean up anything left from an interrupted telegraph or flash
@@ -225,7 +238,7 @@ public class Boss : MonoBehaviour
         {
             bodyRenderers[i].material.color = originalColors[i];
         }
-        // Revive the arms too: TeleportTo only revives direct children of Enemies
+        // Revive the arms
         foreach(Health arm in arms)
         {
             arm.gameObject.SetActive(true);
@@ -240,10 +253,20 @@ public class Boss : MonoBehaviour
     {
         // Shield the core while an arm is alive
         health.invulnerable = ArmsAlive();
-        float speed = Phase >= 2 ? phase2MoveSpeed : moveSpeed;
-        // Move the boss in a sine wave pattern on the x axis
-        wavePhase += Time.deltaTime * speed;
-        transform.position = startPosition + new Vector3(Mathf.Sin(wavePhase) * moveAmplitude, 0, 0) + dashOffset;
+        // Move the boss around in a smooth random pattern, but only if the game is running
+        if(Time.deltaTime > 0f)
+        {
+            float smoothTime = Phase >= 2 ? phase2MoveTime : moveTime;
+            // Accelerates and brakes smoothly
+            moveOffset = Vector3.SmoothDamp(moveOffset, moveTarget, ref moveVelocity, smoothTime);
+            if(Vector3.Distance(moveOffset, moveTarget) < 1.0f)
+            {
+                PickMoveTarget();
+            }
+            transform.position = startPosition + moveOffset + dashOffset;
+        }
+        // Lean into the turn, like the player's ship
+        transform.rotation = Quaternion.Euler(0, 0, -moveVelocity.x * 0.7f);
         // Keep aiming at the player every frame, also during attacks
         muzzle.LookAt(target);
     }

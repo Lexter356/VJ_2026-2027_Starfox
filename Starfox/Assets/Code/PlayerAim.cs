@@ -3,8 +3,14 @@ using UnityEngine.InputSystem;
 
 public class PlayerAim : MonoBehaviour
 {
-    public float aimDistance = 50.0f;
+    // Where to aim when nothing is hit
+    public float aimDistance = 120.0f;
+    // Ignore things beside or behind the ship (the camera is behind it)
+    public float minAimDistance = 20.0f;
+    // How far the ray searches
+    public float aimRange = 260.0f;
     public RectTransform crosshair;
+    public LayerMask aimMask;
     
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
@@ -22,16 +28,11 @@ public class PlayerAim : MonoBehaviour
         // Create a ray from the camera to the mouse position
         Ray ray = Camera.main.ScreenPointToRay(mousePos);
         // Get the point on the ray at the specified distance
-        Vector3 aimPoint;
-
-        // Perform a raycast to check if the ray hits any objects in the scene
-        if (Physics.Raycast(ray, out RaycastHit hit, 300f, LayerMask.GetMask("Default", "Enemy"), QueryTriggerInteraction.Ignore))
+        Vector3 aimPoint = ray.GetPoint(aimDistance);
+        // If the ray hits something far enough ahead, aim exactly at that point
+        if(Physics.Raycast(ray, out RaycastHit hit, aimRange, aimMask, QueryTriggerInteraction.Ignore) && hit.distance > minAimDistance)
         {
             aimPoint = hit.point;
-        }
-        else
-        {
-            aimPoint = ray.GetPoint(aimDistance);
         }
         // Make the player look at the aim point
         transform.LookAt(aimPoint);

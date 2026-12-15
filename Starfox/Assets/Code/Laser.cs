@@ -19,7 +19,7 @@ public class Laser : MonoBehaviour
         enemyMask = LayerMask.GetMask("Enemy");
         enemyHitExtents = Vector3.Scale(GetComponent<BoxCollider>().size, transform.lossyScale) * 0.5f;
         enemyHitExtents += new Vector3(enemyHitPadding, enemyHitPadding, 0f);
-        Destroy(gameObject, 2f);
+        Destroy(gameObject, 0.4f);
     }
 
     // FixedUpdate is called at a fixed interval and is independent of frame rate

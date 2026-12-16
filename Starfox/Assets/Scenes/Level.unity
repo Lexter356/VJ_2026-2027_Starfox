@@ -2969,7 +2969,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 735451382634835078, guid: c6ae01154dc38164f944c99b4ce81458, type: 3}
       propertyPath: maxHealth
-      value: 350
+      value: 250
       objectReference: {fileID: 0}
     - target: {fileID: 6490649594166498019, guid: c6ae01154dc38164f944c99b4ce81458, type: 3}
       propertyPath: m_LocalScale.x
@@ -4054,7 +4054,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 735451382634835078, guid: c6ae01154dc38164f944c99b4ce81458, type: 3}
       propertyPath: maxHealth
-      value: 350
+      value: 250
       objectReference: {fileID: 0}
     - target: {fileID: 6490649594166498019, guid: c6ae01154dc38164f944c99b4ce81458, type: 3}
       propertyPath: m_LocalScale.x
@@ -12803,7 +12803,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 735451382634835078, guid: c6ae01154dc38164f944c99b4ce81458, type: 3}
       propertyPath: maxHealth
-      value: 350
+      value: 250
       objectReference: {fileID: 0}
     - target: {fileID: 6490649594166498019, guid: c6ae01154dc38164f944c99b4ce81458, type: 3}
       propertyPath: m_LocalScale.x
@@ -16188,7 +16188,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::PlayerWeapons
   laserPrefab: {fileID: 7046865056580249892, guid: c18a6f4d766148640964a41ea92befca, type: 3}
   bombPrefab: {fileID: 3307964085008142436, guid: 20cdbcb3d324d7a4e811a6d9d114f2fa, type: 3}
-  blueLaserMaterial: {fileID: 2100000, guid: 1946933fff650b14aafa9a31476c7957, type: 2}
+  purpleLaserMaterial: {fileID: 2100000, guid: f03c357bcd53395994a57309e90d1e6e, type: 2}
   LaserLevel: 2
   startBombs: 3
   firePoint: {fileID: 934593108}

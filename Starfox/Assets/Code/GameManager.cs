@@ -30,6 +30,7 @@ public class GameManager : MonoBehaviour
     public HUD hud;
     GameState state = GameState.Playing;
     public GameObject pausePanel;
+    [SerializeField] AudioSource bgm;
     bool paused = false;
     Health[] enemyHealths;
 
@@ -218,6 +219,7 @@ public class GameManager : MonoBehaviour
     void Pause()
     {
         paused = true;
+        bgm.Pause();
         Time.timeScale = 0f;
         pausePanel.SetActive(true);
         SetControlsEnabled(false);
@@ -229,6 +231,7 @@ public class GameManager : MonoBehaviour
     public void Resume()
     {
         paused = false;
+        bgm.UnPause();
         Time.timeScale = 1f;
         pausePanel.SetActive(false);
         if(state == GameState.Playing) SetControlsEnabled(true);

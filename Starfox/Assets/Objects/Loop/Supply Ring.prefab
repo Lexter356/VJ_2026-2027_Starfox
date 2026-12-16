@@ -11,7 +11,7 @@ GameObject:
   - component: {fileID: 6005894613720657569}
   - component: {fileID: 3721904312778869726}
   - component: {fileID: 6459526868452479365}
-  m_Layer: 0
+  m_Layer: 10
   m_Name: Model
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -101,7 +101,7 @@ GameObject:
   - component: {fileID: 6549740140497453655}
   - component: {fileID: 2654647850686062931}
   - component: {fileID: 5710394600536503144}
-  m_Layer: 0
+  m_Layer: 10
   m_Name: Supply Ring
   m_TagString: Untagged
   m_Icon: {fileID: 0}

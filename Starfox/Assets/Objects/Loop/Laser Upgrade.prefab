@@ -11,7 +11,7 @@ GameObject:
   - component: {fileID: 7739789133543204944}
   - component: {fileID: 720133823274478581}
   - component: {fileID: 3946684659875486121}
-  m_Layer: 0
+  m_Layer: 10
   m_Name: Model
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -101,7 +101,7 @@ GameObject:
   - component: {fileID: 7747839739087140884}
   - component: {fileID: 6272474395931259573}
   - component: {fileID: 3255575663745309816}
-  m_Layer: 0
+  m_Layer: 10
   m_Name: Laser Upgrade
   m_TagString: Untagged
   m_Icon: {fileID: 0}

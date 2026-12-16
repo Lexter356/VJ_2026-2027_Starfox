@@ -2892,7 +2892,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 6043508928082806637, guid: 528628a1d9552c94bb1c04363fad83ed, type: 3}
       propertyPath: maxHealth
-      value: 120
+      value: 400
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -8875,7 +8875,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 6043508928082806637, guid: 528628a1d9552c94bb1c04363fad83ed, type: 3}
       propertyPath: maxHealth
-      value: 120
+      value: 400
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []

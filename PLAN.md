@@ -34,7 +34,7 @@ Write these yourselves — this is the "what", not the "how".
 | `PlayerController` | WASD moves the ship in **local X/Y** inside a clamped rectangle; ship tilts (bank/pitch) toward movement. | `Mathf.Clamp`, `Quaternion.Slerp`, local vs world position |
 | `PlayerAim` | Mouse position → ray from camera → point at fixed distance ahead; ship nose looks at it. Draw a crosshair (UI) there. | `Camera.ScreenPointToRay`, `Transform.LookAt` |
 | `PlayerWeapons` | LMB: laser (fire rate, level 1/2/3 = single/double/blue). RMB: bomb (limited count, explodes with area damage). | object pooling, `Physics.OverlapSphere` |
-| `BarrelRoll` | Double-tap A/D (or Q/E) → 360° roll over ~0.4 s, invulnerable during it, cooldown. | coroutines, flag read by `Health` |
+| `BarrelRoll` | Space → 360° roll over ~0.4 s, invulnerable during it, cooldown. | coroutines, flag read by `Health` |
 | `Health` (shared) | HP, `TakeDamage`, invulnerability, death event. Used by player, enemies, boss. | C# `event`/`UnityEvent` |
 | `PlayerState` | Shield, lives, bombs, laser level. Resets laser level on death. | |
 | `GameManager` (singleton) | Lives, current checkpoint, respawn, game over / win, cheat keys **0–3**, ESC → menu. | `SceneManager`, `DontDestroyOnLoad` |
@@ -90,7 +90,7 @@ Keys 1 and 2 jump to the checkpoint gates at Z = 2400 and 4800. Key 3 jumps to Z
 
 The yellow Striker starts at Z = 180. Its overrides are `Speed = 50`, `Weave Amplitude = 0` and `Fire Distance = 0`.
 
-The first red drone starts at Z = 100. A drone or Swooper takes two level-1 laser hits. A turret takes three. To dodge a drone, move sideways after the second pulse or press Q/E just before impact. The three sections contain 11, 11 and 12 regular enemies. Keys 1 and 2 jump to the later sections. The boss has 300 HP.
+The first red drone starts at Z = 100. A drone or Swooper takes two level-1 laser hits. A turret takes three. To dodge a drone, move sideways after the second pulse or press Space just before impact. The three sections contain 11, 11 and 12 regular enemies. Keys 1 and 2 jump to the later sections. The boss has 300 HP.
 
 ### Sprint 3 · Pickups and moving obstacles
 

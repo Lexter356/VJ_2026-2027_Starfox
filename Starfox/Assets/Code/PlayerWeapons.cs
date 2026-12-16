@@ -72,6 +72,7 @@ public class PlayerWeapons : MonoBehaviour
                 FireLaser(-0.45f);
                 FireLaser(0.45f);
             }
+            Sfx.Play(Sound.Laser, 0.55f);
             nextFireTime = Time.time + fireDelay;
         }
 
@@ -79,6 +80,7 @@ public class PlayerWeapons : MonoBehaviour
         {
             // Instantiate the bomb prefab at the fire point's position and rotation
             Instantiate(bombPrefab, firePoint.position, firePoint.rotation);
+            Sfx.Play(Sound.BombLaunch);
             bombs--;
         }
     }

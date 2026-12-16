@@ -53,6 +53,6 @@ public class ShipCollision : MonoBehaviour
         }
         else if (other.gameObject.layer != LayerMask.NameToLayer("Enemy")) return;
 
-        health.TakeDamage(collisionDamage);
+        health.TakeDamage(collisionDamage, Sound.Collision);
     }
 }

@@ -31,13 +31,17 @@ public class GameManager : MonoBehaviour
     GameState state = GameState.Playing;
     public GameObject pausePanel;
     [SerializeField] AudioSource bgm;
+    [SerializeField] AudioSource sfx;
+    [SerializeField] AudioClip[] soundEffects;
     bool paused = false;
     Health[] enemyHealths;
+
+    void Awake() => Sfx.Init(sfx, soundEffects);
 
     IEnumerator DeathSequence()
     {
         busy = true;
-        Instantiate(explosionPrefab, player.position, Quaternion.identity).Setup(4f);
+        Instantiate(explosionPrefab, player.position, Quaternion.identity).Setup(4f, Sound.BombExplosion);
         SetPlayerActive(false);
         // Wait for 1 second, fade to black over 0.5 seconds
         yield return new WaitForSeconds(1f);
@@ -55,6 +59,8 @@ public class GameManager : MonoBehaviour
         {
             Debug.Log("Game Over!");
             gameOverText.SetActive(true);
+            bgm.Stop();
+            Sfx.Play(Sound.GameOver);
             yield return new WaitForSeconds(3f);
             SceneManager.LoadScene("MainMenu");
         }
@@ -113,6 +119,7 @@ public class GameManager : MonoBehaviour
             lastCheckpoint++;
             Instantiate(checkpointBurstPrefab, player.position, Quaternion.identity, player);
             hud.ShowPickup("CHECKPOINT", Color.green);
+            Sfx.Play(Sound.Checkpoint);
             Debug.Log("Checkpoint " + lastCheckpoint + " reached!");
         }
 
@@ -155,6 +162,7 @@ public class GameManager : MonoBehaviour
     {
         // Teleport the rail and player to the specified checkpoint index
         if(index < 0 || index >= points.Length) return;
+        sfx.Stop();
         rail.position = new Vector3(0f, 0f, points[index].position.z);
         player.localPosition = Vector3.zero;
         lastCheckpoint = Mathf.Min(index, 2);
@@ -220,6 +228,7 @@ public class GameManager : MonoBehaviour
     {
         paused = true;
         bgm.Pause();
+        sfx.Pause();
         Time.timeScale = 0f;
         pausePanel.SetActive(true);
         SetControlsEnabled(false);
@@ -232,6 +241,7 @@ public class GameManager : MonoBehaviour
     {
         paused = false;
         bgm.UnPause();
+        sfx.UnPause();
         Time.timeScale = 1f;
         pausePanel.SetActive(false);
         if(state == GameState.Playing) SetControlsEnabled(true);

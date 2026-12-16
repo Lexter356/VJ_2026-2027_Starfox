@@ -252,7 +252,9 @@ public class Boss : MonoBehaviour
     void Update()
     {
         // Shield the core while an arm is alive
-        health.invulnerable = ArmsAlive();
+        bool shielded = ArmsAlive();
+        if (health.invulnerable && !shielded) Sfx.Play(Sound.ShieldBreak);
+        health.invulnerable = shielded;
         // Move the boss around in a smooth random pattern, but only if the game is running
         if(Time.deltaTime > 0f)
         {
@@ -276,7 +278,7 @@ public class Boss : MonoBehaviour
         // Instantiate the explosion prefab at the boss's position with no rotation
         Explosion explosion = Instantiate(explosionPrefab, transform.position, Quaternion.identity);
         // Set up the explosion
-        explosion.Setup(15.0f);
+        explosion.Setup(15.0f, Sound.BombExplosion);
         gameObject.SetActive(false);
     }
 }

@@ -65,7 +65,11 @@ public class Kamikaze : MonoBehaviour
         float dt = Time.fixedDeltaTime;
         if (warningElapsed < warningTime)
         {
-            if (warningElapsed == 0f) SetModel(activeMesh, activeMaterial);
+            if (warningElapsed == 0f)
+            {
+                SetModel(activeMesh, activeMaterial);
+                Sfx.Play(Sound.KamikazeWarning);
+            }
             warningElapsed += dt;
             if (warningElapsed >= warningTime) lockedLane = player.position;
             return;

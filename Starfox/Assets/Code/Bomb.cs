@@ -38,7 +38,7 @@ public class Bomb : MonoBehaviour
         // Instantiate the explosion prefab at the bomb's position with no rotation
         GameObject explosion = Instantiate(explosionPrefab, transform.position, Quaternion.identity);
         // Set up the explosion
-        explosion.GetComponent<Explosion>().Setup(radius);
+        explosion.GetComponent<Explosion>().Setup(radius, Sound.BombExplosion);
         // Health components already damaged by this explosion, so an enemy with several colliders is only hit once
         List<Health> damaged = new List<Health>();
         // Get all colliders within the explosion radius

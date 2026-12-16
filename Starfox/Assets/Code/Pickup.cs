@@ -63,6 +63,7 @@ public class Pickup : MonoBehaviour
         if (collectedAt >= 0f || other.attachedRigidbody == null || other.attachedRigidbody.transform != player) return;
 
         collectedAt = age;
+        Sfx.Play(Sound.Pickup);
         destination = transform.position;
         trigger.enabled = false;
         PlayerWeapons weapons = player.GetComponent<PlayerWeapons>();

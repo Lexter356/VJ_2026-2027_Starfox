@@ -17,10 +17,13 @@ public class Health : MonoBehaviour
     public bool CanTakeDamage => !dead && Time.time >= invulnerableUntil &&
         (barrelRoll == null || !barrelRoll.isRolling) && !invulnerable;
 
-    public void TakeDamage(int damage)
+    public void TakeDamage(int damage, Sound? hitSound = null)
     {
+        if (invulnerable) Sfx.Play(Sound.ShieldHit, 0.7f);
         if (!CanTakeDamage) return;
         currentHealth -= damage;
+        if (currentHealth > 0)
+            Sfx.Play(hitSound ?? (CompareTag("Player") ? Sound.PlayerHit : Sound.EnemyHit));
         onHit.Invoke();
         invulnerableUntil = Time.time + hitCooldown;
         if (currentHealth <= 0)

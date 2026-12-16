@@ -12,8 +12,9 @@ public class Explosion : MonoBehaviour
     const float designedRadius = 4f;
     
     // The prefab is designed for a blast of radius designedRadius. Other sizes are the same explosion, scaled
-    public void Setup(float radius)
+    public void Setup(float radius, Sound sound = Sound.EnemyExplosion)
     {
+        Sfx.Play(sound);
         // Scale compared to the designed radius
         transform.localScale = Vector3.one * (radius / designedRadius);
         // The flash grows to 8 local units,that is 2 × radius in the world

@@ -23,6 +23,7 @@ public class BarrelRoll : MonoBehaviour
         if(Keyboard.current.spaceKey.wasPressedThisFrame && Time.time >= nextRollTime && !isRolling)
         {
             isRolling = true;
+            Sfx.Play(Sound.BarrelRoll);
             angle = 0.0f;
         }
 

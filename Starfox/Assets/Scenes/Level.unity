@@ -11500,6 +11500,7 @@ GameObject:
   - component: {fileID: 1656971237}
   - component: {fileID: 1656971238}
   - component: {fileID: 1656971239}
+  - component: {fileID: 1656971240}
   m_Layer: 0
   m_Name: GameManager
   m_TagString: Untagged
@@ -11559,6 +11560,23 @@ MonoBehaviour:
   hud: {fileID: 699332895}
   pausePanel: {fileID: 1180758520}
   bgm: {fileID: 1656971239}
+  sfx: {fileID: 1656971240}
+  soundEffects:
+  - {fileID: 8300000, guid: a46ac48e242e4c1aa2aad017a04f99d6, type: 3}
+  - {fileID: 8300000, guid: 30d554e7886544fe852a45febf9b07a9, type: 3}
+  - {fileID: 8300000, guid: cc0de306374c4c43893e5671e4f3b6da, type: 3}
+  - {fileID: 8300000, guid: a0b6696054024fabbee0342df6ce0f44, type: 3}
+  - {fileID: 8300000, guid: 37a4761c46b94c7aae81526d6f059b03, type: 3}
+  - {fileID: 8300000, guid: aff8288c33ce4427b23a3cca0d51b8d2, type: 3}
+  - {fileID: 8300000, guid: f90e68ef8b024c7c92d8846ed02dcb65, type: 3}
+  - {fileID: 8300000, guid: bdb357740a5b4e8eb99738fcee6d3be1, type: 3}
+  - {fileID: 8300000, guid: f9aea671f2a1439a9d10db72d1acae1f, type: 3}
+  - {fileID: 8300000, guid: 26629ea1a182452698ede3e4097ba8b3, type: 3}
+  - {fileID: 8300000, guid: 8d8a85174ba64882ae1c719a00566a78, type: 3}
+  - {fileID: 8300000, guid: 165584cd366e406b8e67a5a0f845a662, type: 3}
+  - {fileID: 8300000, guid: e7519505d9e44183ae30afd7e1ee32b3, type: 3}
+  - {fileID: 8300000, guid: 2494e05e14c140589d10437d2329dee1, type: 3}
+  - {fileID: 8300000, guid: 128c0362847841b5b3e66b206fc83485, type: 3}
 --- !u!82 &1656971239
 AudioSource:
   m_ObjectHideFlags: 0
@@ -11575,6 +11593,49 @@ AudioSource:
   m_Volume: 0.4
   m_Pitch: 1
   Loop: 1
+  Mute: 0
+  Spatialize: 0
+  SpatializePostEffects: 0
+  Priority: 128
+  DopplerLevel: 0
+  MinDistance: 1
+  MaxDistance: 500
+  Pan2D: 0
+  rolloffMode: 0
+  BypassEffects: 0
+  BypassListenerEffects: 0
+  BypassReverbZones: 0
+  panLevelCustomCurve:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 0
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
+--- !u!82 &1656971240
+AudioSource:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1656971236}
+  m_Enabled: 1
+  serializedVersion: 4
+  OutputAudioMixerGroup: {fileID: 0}
+  m_audioClip: {fileID: 0}
+  m_Resource: {fileID: 0}
+  m_PlayOnAwake: 0
+  m_Volume: 0.8
+  m_Pitch: 1
+  Loop: 0
   Mute: 0
   Spatialize: 0
   SpatializePostEffects: 0

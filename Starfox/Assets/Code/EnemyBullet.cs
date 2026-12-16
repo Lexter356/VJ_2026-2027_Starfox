@@ -8,6 +8,7 @@ public class EnemyBullet : MonoBehaviour
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
     {
+        Sfx.Play(Sound.EnemyShoot, 0.6f);
         // Destroy the bullet after 4 seconds
         Destroy(gameObject, 4f);
     }

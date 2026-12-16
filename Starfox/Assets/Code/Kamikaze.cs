@@ -8,13 +8,16 @@ public class Kamikaze : MonoBehaviour
     [Min(1f)] public float chargeSpeed = 32f;
     [Min(1f)] public float lateralSpeed = 20f;
     public int impactDamage = 20;
+    public Mesh activeMesh;
     public Material activeMaterial;
     public Explosion explosionPrefab;
 
     Rigidbody body;
     Transform player;
     Vector3 startPosition;
-    Renderer model;
+    MeshFilter model;
+    MeshRenderer modelRenderer;
+    Mesh idleMesh;
     Material idleMaterial;
     Vector2 lockedLane;
     float warningElapsed;
@@ -23,8 +26,10 @@ public class Kamikaze : MonoBehaviour
     {
         body = GetComponent<Rigidbody>();
         startPosition = transform.position;
-        model = GetComponentInChildren<Renderer>();
-        idleMaterial = model.sharedMaterial;
+        model = GetComponentInChildren<MeshFilter>();
+        modelRenderer = model.GetComponent<MeshRenderer>();
+        idleMesh = model.sharedMesh;
+        idleMaterial = modelRenderer.sharedMaterial;
         var ship = GameObject.FindWithTag("Player");
         if (ship != null) player = ship.transform;
     }
@@ -33,7 +38,15 @@ public class Kamikaze : MonoBehaviour
     {
         body.position = startPosition;
         warningElapsed = 0f;
-        model.sharedMaterial = idleMaterial;
+        SetModel(idleMesh, idleMaterial);
+    }
+
+    void SetModel(Mesh mesh, Material material)
+    {
+        model.sharedMesh = mesh;
+        modelRenderer.sharedMaterial = material;
+        // MagicaVoxel exports each state with its origin at the base of its canvas.
+        model.transform.localPosition = -Vector3.Scale(mesh.bounds.center, model.transform.localScale);
     }
 
     void FixedUpdate()
@@ -52,7 +65,7 @@ public class Kamikaze : MonoBehaviour
         float dt = Time.fixedDeltaTime;
         if (warningElapsed < warningTime)
         {
-            if (warningElapsed == 0f) model.sharedMaterial = activeMaterial;
+            if (warningElapsed == 0f) SetModel(activeMesh, activeMaterial);
             warningElapsed += dt;
             if (warningElapsed >= warningTime) lockedLane = player.position;
             return;
@@ -75,7 +88,8 @@ public class Kamikaze : MonoBehaviour
     public void Die()
     {
         if (!gameObject.activeSelf) return;
-        Instantiate(explosionPrefab, body.position, Quaternion.identity).Setup(2.5f);
+        float effectRadius = 2.5f * Mathf.Abs(transform.localScale.x);
+        Instantiate(explosionPrefab, body.position, Quaternion.identity).Setup(effectRadius);
         gameObject.SetActive(false);
     }
 }

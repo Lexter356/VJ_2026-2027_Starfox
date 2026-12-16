@@ -8,7 +8,6 @@ public class BarrelRoll : MonoBehaviour
     public float cooldown = 0.6f;
     public bool isRolling = false;
     float angle = 0.0f;
-    int direction = 1;
     float nextRollTime = 0.0f;
 
     // Start is called once before the first execution of Update after the MonoBehaviour is created
@@ -21,15 +20,8 @@ public class BarrelRoll : MonoBehaviour
     void Update()
     {
         // Check for barrel roll input and initiate the roll if possible
-        if(Keyboard.current.qKey.wasPressedThisFrame && Time.time >= nextRollTime && !isRolling)
+        if(Keyboard.current.spaceKey.wasPressedThisFrame && Time.time >= nextRollTime && !isRolling)
         {
-            direction = 1;
-            isRolling = true;
-            angle = 0.0f;
-        }
-        else if(Keyboard.current.eKey.wasPressedThisFrame && Time.time >= nextRollTime && !isRolling)
-        {
-            direction = -1;
             isRolling = true;
             angle = 0.0f;
         }
@@ -38,7 +30,7 @@ public class BarrelRoll : MonoBehaviour
         if(isRolling)
         {
             angle += 360.0f / duration * Time.deltaTime;
-            roll.localRotation = Quaternion.Euler(0, 0, angle * direction);
+            roll.localRotation = Quaternion.Euler(0, 0, angle);
             if(angle >= 360.0f)
             {
                 isRolling = false;

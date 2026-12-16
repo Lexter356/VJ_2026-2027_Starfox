@@ -8,10 +8,46 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 0}
     m_Modifications:
+    - target: {fileID: 2223259193018352774, guid: 623acf15101817d4eb0fbe56285e7e8d, type: 3}
+      propertyPath: m_LocalScale.x
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 2223259193018352774, guid: 623acf15101817d4eb0fbe56285e7e8d, type: 3}
+      propertyPath: m_LocalScale.y
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 2223259193018352774, guid: 623acf15101817d4eb0fbe56285e7e8d, type: 3}
+      propertyPath: m_LocalScale.z
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 2652970730937777539, guid: 623acf15101817d4eb0fbe56285e7e8d, type: 3}
+      propertyPath: m_Size.x
+      value: 2
+      objectReference: {fileID: 0}
+    - target: {fileID: 2652970730937777539, guid: 623acf15101817d4eb0fbe56285e7e8d, type: 3}
+      propertyPath: m_Size.y
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 2652970730937777539, guid: 623acf15101817d4eb0fbe56285e7e8d, type: 3}
+      propertyPath: m_Size.z
+      value: 2.2
+      objectReference: {fileID: 0}
+    - target: {fileID: 2652970730937777539, guid: 623acf15101817d4eb0fbe56285e7e8d, type: 3}
+      propertyPath: m_Center.z
+      value: 0.2
+      objectReference: {fileID: 0}
+    - target: {fileID: 3499970882345844749, guid: 623acf15101817d4eb0fbe56285e7e8d, type: 3}
+      propertyPath: m_Enabled
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 3499970882345844749, guid: 623acf15101817d4eb0fbe56285e7e8d, type: 3}
       propertyPath: 'm_Materials.Array.data[0]'
       value: 
       objectReference: {fileID: 2100000, guid: 45578db19ce8f934f97009bb15025b61, type: 2}
+    - target: {fileID: 4007221806869607957, guid: 623acf15101817d4eb0fbe56285e7e8d, type: 3}
+      propertyPath: m_Mesh
+      value: 
+      objectReference: {fileID: -2432090755550338912, guid: cca52643cbda823fd2824ca7b9c3f01e, type: 3}
     - target: {fileID: 4527355151985726612, guid: 623acf15101817d4eb0fbe56285e7e8d, type: 3}
       propertyPath: m_Name
       value: Striker
@@ -19,7 +55,15 @@ PrefabInstance:
     - target: {fileID: 4965874512144246689, guid: 623acf15101817d4eb0fbe56285e7e8d, type: 3}
       propertyPath: 'm_Materials.Array.data[0]'
       value: 
-      objectReference: {fileID: 2100000, guid: 45578db19ce8f934f97009bb15025b61, type: 2}
+      objectReference: {fileID: 2100000, guid: fb59b2db6e3cfc5053732132e2ce6907, type: 2}
+    - target: {fileID: 6415814897548392164, guid: 623acf15101817d4eb0fbe56285e7e8d, type: 3}
+      propertyPath: m_Size.x
+      value: 0.552
+      objectReference: {fileID: 0}
+    - target: {fileID: 6415814897548392164, guid: 623acf15101817d4eb0fbe56285e7e8d, type: 3}
+      propertyPath: m_Center.z
+      value: 0.7
+      objectReference: {fileID: 0}
     - target: {fileID: 7140503429673113968, guid: 623acf15101817d4eb0fbe56285e7e8d, type: 3}
       propertyPath: speed
       value: 50

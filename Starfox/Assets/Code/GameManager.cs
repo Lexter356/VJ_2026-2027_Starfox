@@ -125,9 +125,8 @@ public class GameManager : MonoBehaviour
 
         if(Keyboard.current.escapeKey.wasPressedThisFrame)
         {
-            if(state == GameState.Won) return;
-            else if(paused) Resume();
-            else Pause();
+            if(paused) Resume();
+            else if(!busy) Pause();
         }
 
         if(paused) return;
@@ -149,11 +148,6 @@ public class GameManager : MonoBehaviour
         else if(Keyboard.current.digit3Key.wasPressedThisFrame)
         {
             StartCoroutine(TeleportSequence(3));
-        }
-
-        if(Keyboard.current.kKey.wasPressedThisFrame)
-        {
-            playerHealth.TakeDamage(25);
         }
     }
 
@@ -213,6 +207,7 @@ public class GameManager : MonoBehaviour
         if(state != GameState.Playing) return;
         state = GameState.Won;
         Debug.Log("Boss defeated!");
+        StopAllCoroutines();
         StartCoroutine(VictorySequence());
     }
 

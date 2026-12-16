@@ -9793,7 +9793,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PickupDrop
   prefab: {fileID: 3255575663745309816, guid: 428465fb53efbdd48b59ea82b3ee4e06, type: 3}
-  lane: {x: 0, y: 0}
+  lane: {x: 0, y: 4}
 --- !u!1 &1392974211 stripped
 GameObject:
   m_CorrespondingSourceObject: {fileID: 4106548662961839092, guid: 528628a1d9552c94bb1c04363fad83ed, type: 3}

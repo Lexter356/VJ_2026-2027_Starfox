@@ -75,9 +75,8 @@ public class Pickup : MonoBehaviour
                 message = restored == 0 ? "SHIELD FULL" : "SHIELD +" + restored;
                 break;
             case Kind.LaserUpgrade:
-                int previous = weapons.LaserLevel;
                 weapons.UpgradeLaser();
-                message = previous == 4 ? "LASER MAX" : "LASER LV " + weapons.LaserLevel;
+                message = weapons.LaserMaxed ? "LASER MAX" : "LASER LV " + weapons.LaserLevel;
                 break;
             default:
                 weapons.AddBomb();

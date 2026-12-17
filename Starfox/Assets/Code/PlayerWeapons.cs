@@ -8,6 +8,7 @@ public class PlayerWeapons : MonoBehaviour
     public GameObject bombPrefab;
     public Material purpleLaserMaterial;
     public int LaserLevel = 1;
+    public bool LaserMaxed => LaserLevel >= 4;
     public int startBombs = 3;
     // The point from which the laser will be fired
     public Transform firePoint;

@@ -8,6 +8,7 @@ public class HUD : MonoBehaviour
     public PlayerWeapons playerWeapons;
     public GameManager gameManager;
     public Image shieldFill;
+    public TMP_Text shieldPercent;
     public TMP_Text livesText;
     public TMP_Text bombsText;
     public TMP_Text laserText;
@@ -32,13 +33,13 @@ public class HUD : MonoBehaviour
 
     void LateUpdate()
     {
-        float fraction = playerHealth.GetHealthFraction();
-        shieldFill.fillAmount = fraction;
-        livesText.text = "Lives: " + gameManager.lives;
-        bombsText.text = "Bombs: " + playerWeapons.GetBombs();
-        laserText.text = "Laser: " + playerWeapons.LaserLevel;
+        float fraction = Mathf.Clamp01(playerHealth.GetHealthFraction());
+        shieldFill.rectTransform.anchorMax = new Vector2(fraction, 1f);
+        shieldPercent.SetText("{0}%", Mathf.Round(fraction * 100f));
+        livesText.SetText("{0}", gameManager.lives);
+        bombsText.SetText("{0}", playerWeapons.GetBombs());
+        laserText.SetText(playerWeapons.LaserMaxed ? "MAX" : "LV {0}", playerWeapons.LaserLevel);
         pickupText.alpha = Mathf.Clamp01((messageUntil - Time.time) * 3f);
-        shieldFill.color = Color.Lerp(Color.red, Color.green, fraction);
 
         bool showBar = bossHealth.gameObject.activeInHierarchy && bossHealth.transform.position.z - playerHealth.transform.position.z < 150f;
         bossBar.SetActive(showBar);

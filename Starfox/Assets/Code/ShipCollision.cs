@@ -14,8 +14,6 @@ public class ShipCollision : MonoBehaviour
     void Awake()
     {
         health = GetComponent<Health>();
-        // start the camera shake whenever the ship takes damage
-        health.onHit.AddListener(() => shakeRemaining = ShakeDuration);
         movement = GetComponent<PlayerController>();
         cameraRest = view.localPosition;
     }

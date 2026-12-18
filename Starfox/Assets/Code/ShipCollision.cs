@@ -8,11 +8,13 @@ public class ShipCollision : MonoBehaviour
     PlayerController movement;
     Vector3 cameraRest;
     float shakeRemaining;
-    const float ShakeDuration = 0.2f;
+    const float ShakeDuration = 0.25f;
+    const float ShakeStrength = 0.3f;
 
     void Awake()
     {
         health = GetComponent<Health>();
+        health.onHit.AddListener(() => shakeRemaining = ShakeDuration);
         movement = GetComponent<PlayerController>();
         cameraRest = view.localPosition;
     }
@@ -29,9 +31,9 @@ public class ShipCollision : MonoBehaviour
     // The shake gets weaker as time passes
     void LateUpdate()
     {
-        if (shakeRemaining <= 0f) return;
+        if (shakeRemaining <= 0f || Time.deltaTime == 0f) return;
         shakeRemaining = Mathf.Max(0f, shakeRemaining - Time.deltaTime);
-        float strength = 0.18f * shakeRemaining / ShakeDuration;
+        float strength = ShakeStrength * shakeRemaining / ShakeDuration;
         view.localPosition = cameraRest + (Vector3)Random.insideUnitCircle * strength;
     }
 
@@ -49,7 +51,6 @@ public class ShipCollision : MonoBehaviour
             bool side = bounds.extents.x - Mathf.Abs(offset.x) < bounds.extents.y - Mathf.Abs(offset.y);
             Vector2 direction = side ? Vector2.right * Mathf.Sign(offset.x) : Vector2.up * Mathf.Sign(offset.y);
             movement.SetKnockback(direction * 16f);
-            shakeRemaining = ShakeDuration;
         }
         else if (other.gameObject.layer != LayerMask.NameToLayer("Enemy")) return;
 

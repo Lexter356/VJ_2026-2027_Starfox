@@ -31,10 +31,10 @@ public class MainMenu : MonoBehaviour
     {
         var level = SceneManager.LoadSceneAsync("Level");
         level.allowSceneActivation = false;
-        yield return fade.FadeTo(1f, 0.2f);
+        yield return fade.FadeTo(1f, 0.4f);
         level.allowSceneActivation = true;
         yield return level;
-        yield return fade.FadeTo(0f, 0.2f);
+        yield return fade.FadeTo(0f, 0.4f);
         Destroy(fade.transform.parent.gameObject);
     }
 

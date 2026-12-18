@@ -29,9 +29,6 @@ crashlytics-build.properties
 sysinfo.txt
 
 # ---- Delivery artifacts (too big for git; keep them outside or add manually) ----
-Binari/
-demo.avi
-*.zip
 
 # ---- OS junk ----
 Thumbs.db

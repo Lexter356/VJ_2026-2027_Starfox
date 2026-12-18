@@ -15,7 +15,9 @@ public class HUD : MonoBehaviour
     public TMP_Text pickupText;
     public Health bossHealth;
     public GameObject bossBar;
+    public GameObject bossTip;
     public Image bossFill;
+    public TMP_Text bossPercent;
     float messageUntil;
 
     public void ShowPickup(string message, Color color)
@@ -31,11 +33,15 @@ public class HUD : MonoBehaviour
         pickupText.text = "";
     }
 
+    static void SetBar(Image fill, TMP_Text percent, float fraction)
+    {
+        fill.rectTransform.anchorMax = new Vector2(fraction, 1f);
+        percent.SetText("{0}%", Mathf.Round(fraction * 100f));
+    }
+
     void LateUpdate()
     {
-        float fraction = Mathf.Clamp01(playerHealth.GetHealthFraction());
-        shieldFill.rectTransform.anchorMax = new Vector2(fraction, 1f);
-        shieldPercent.SetText("{0}%", Mathf.Round(fraction * 100f));
+        SetBar(shieldFill, shieldPercent, Mathf.Clamp01(playerHealth.GetHealthFraction()));
         livesText.SetText("{0}", gameManager.lives);
         bombsText.SetText("{0}", playerWeapons.GetBombs());
         laserText.SetText(playerWeapons.LaserMaxed ? "MAX" : "LV {0}", playerWeapons.LaserLevel);
@@ -43,13 +49,13 @@ public class HUD : MonoBehaviour
 
         bool showBar = bossHealth.gameObject.activeInHierarchy && bossHealth.transform.position.z - playerHealth.transform.position.z < 150f;
         bossBar.SetActive(showBar);
-        if(showBar)
-        {
-            float bossFraction = bossHealth.GetHealthFraction();
-            bossFill.fillAmount = bossFraction;
-            if(bossFraction <= 0.5f) bossFill.color = Color.Lerp(Color.red, Color.yellow, bossFraction * 2f);
-            else bossFill.color = Color.Lerp(Color.green, Color.yellow, (1f - bossFraction) * 2f);
-            if(bossHealth.invulnerable) bossFill.color = Color.gray;
-        }
+        bossTip.SetActive(showBar && bossHealth.invulnerable);
+        if(!showBar) return;
+
+        float hp = Mathf.Clamp01(bossHealth.GetHealthFraction());
+        SetBar(bossFill, bossPercent, hp);
+        if(bossHealth.invulnerable) bossFill.color = Color.gray;
+        else if(hp < 0.5f) bossFill.color = Color.Lerp(Color.red, Color.yellow, hp * 2f);
+        else bossFill.color = Color.Lerp(Color.yellow, Color.green, hp * 2f - 1f);
     }
 }

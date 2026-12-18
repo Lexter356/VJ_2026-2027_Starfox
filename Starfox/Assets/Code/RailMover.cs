@@ -1,5 +1,4 @@
 using UnityEngine;
-using UnityEngine.InputSystem;
 
 public class RailMover : MonoBehaviour
 {
@@ -19,11 +18,7 @@ public class RailMover : MonoBehaviour
             return;
         }
 
-        float currentSpeed = speed;
-        if ((Application.isEditor || Debug.isDebugBuild) && Keyboard.current?.leftShiftKey.isPressed == true)
-            currentSpeed *= 10f;
-
-        position.z = Mathf.Min(position.z + currentSpeed * Time.deltaTime, stopPoint.position.z);
+        position.z = Mathf.Min(position.z + speed * Time.deltaTime, stopPoint.position.z);
         transform.position = position;
     }
 }

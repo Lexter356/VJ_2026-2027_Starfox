@@ -30,13 +30,16 @@ public class GameManager : MonoBehaviour
     public HUD hud;
     GameState state = GameState.Playing;
     public GameObject pausePanel;
-    [SerializeField] AudioSource bgm;
     [SerializeField] AudioSource sfx;
     [SerializeField] AudioClip[] soundEffects;
     bool paused = false;
     Health[] enemyHealths;
 
-    void Awake() => Sfx.Init(sfx, soundEffects);
+    void Awake()
+    {
+        Sfx.Init(sfx, soundEffects);
+        Bgm.SetRadio(false);
+    }
 
     IEnumerator DeathSequence()
     {
@@ -59,7 +62,7 @@ public class GameManager : MonoBehaviour
         {
             Debug.Log("Game Over!");
             gameOverText.SetActive(true);
-            bgm.Stop();
+            Bgm.SetRadio(true);
             Sfx.Play(Sound.GameOver);
             yield return new WaitForSeconds(3f);
             SceneManager.LoadScene("MainMenu");
@@ -222,7 +225,7 @@ public class GameManager : MonoBehaviour
     void Pause()
     {
         paused = true;
-        bgm.Pause();
+        Bgm.SetRadio(true);
         sfx.Pause();
         Time.timeScale = 0f;
         pausePanel.SetActive(true);
@@ -235,7 +238,7 @@ public class GameManager : MonoBehaviour
     public void Resume()
     {
         paused = false;
-        bgm.UnPause();
+        Bgm.SetRadio(false);
         sfx.UnPause();
         Time.timeScale = 1f;
         pausePanel.SetActive(false);

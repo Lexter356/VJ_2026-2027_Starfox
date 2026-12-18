@@ -4,9 +4,21 @@ using UnityEngine;
 
 public enum Sound
 {
-    Laser, BombLaunch, BombExplosion, BarrelRoll, PlayerHit, Collision,
-    EnemyShoot, EnemyHit, EnemyExplosion, KamikazeWarning, ShieldHit,
-    ShieldBreak, Pickup, Checkpoint, GameOver
+    Laser, 
+    BombLaunch, 
+    BombExplosion, 
+    BarrelRoll, 
+    PlayerHit, 
+    Collision,
+    EnemyShoot, 
+    EnemyHit, 
+    EnemyExplosion, 
+    KamikazeWarning, 
+    ShieldHit,
+    ShieldBreak, 
+    Pickup, 
+    Checkpoint, 
+    GameOver
 }
 
 public static class Sfx

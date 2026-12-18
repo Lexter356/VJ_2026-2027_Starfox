@@ -6,13 +6,13 @@ using System.Collections;
 
 public class GameManager : MonoBehaviour
 {
-    enum GameState {Playing, Dying, Won};
+    enum GameState {Playing, Dying, Won}
 
     public Transform rail;
     public Transform player;
     // Checkpoints
     public Transform[] points;
-    int lastCheckpoint = 0;
+    int lastCheckpoint;
     public int lives = 3;
     public Health playerHealth;
     public Transform enemies;
@@ -25,20 +25,23 @@ public class GameManager : MonoBehaviour
     public MonoBehaviour[] playerControls;
     public RailMover railMover;
     public Explosion explosionPrefab;
-    bool busy = false;
+    // block pause and checkpoint shortcuts during transitions
+    bool busy;
+    static bool restarting;
+    const float TeleportFadeTime = 0.25f;
     public ParticleSystem checkpointBurstPrefab;
     public HUD hud;
     GameState state = GameState.Playing;
     public GameObject pausePanel;
     [SerializeField] AudioSource sfx;
     [SerializeField] AudioClip[] soundEffects;
-    bool paused = false;
+    bool paused;
     Health[] enemyHealths;
 
     void Awake()
     {
         Sfx.Init(sfx, soundEffects);
-        Bgm.SetRadio(false);
+        Bgm.SetRadioMode(false);
     }
 
     IEnumerator DeathSequence()
@@ -46,15 +49,16 @@ public class GameManager : MonoBehaviour
         busy = true;
         Instantiate(explosionPrefab, player.position, Quaternion.identity).Setup(4f, Sound.BombExplosion);
         SetPlayerActive(false);
-        // Wait for 1 second, fade to black over 0.5 seconds
+        // Let the death explosion play before fading to black.
         yield return new WaitForSeconds(1f);
         yield return StartCoroutine(screenFader.FadeTo(1f, 0.5f));
         if(lives > 0)
         {
-            Respawn();
+            // Respawn at the last checkpoint while the screen is black.
+            TeleportTo(lastCheckpoint);
             SetPlayerActive(true);
             state = GameState.Playing;
-            // Fade back in over 0.5 seconds
+            // Fade back in once the player is active again.
             yield return StartCoroutine(screenFader.FadeTo(0f, 0.5f));
             busy = false;
         }
@@ -62,22 +66,41 @@ public class GameManager : MonoBehaviour
         {
             Debug.Log("Game Over!");
             gameOverText.SetActive(true);
-            Bgm.SetRadio(true);
+            Bgm.SetRadioMode(true);
             Sfx.Play(Sound.GameOver);
             yield return new WaitForSeconds(3f);
             SceneManager.LoadScene("MainMenu");
         }
     }
 
+    // hide the jump between checkpoints with a short fade
     IEnumerator TeleportSequence(int index)
     {
         busy = true;
-        yield return StartCoroutine(screenFader.FadeTo(1f, 0.25f));
+        yield return StartCoroutine(screenFader.FadeTo(1f, TeleportFadeTime));
+        if (index == 0)
+        {
+            // Key 0 reloads the scene. The new GameManager finishes the fade.
+            restarting = true;
+            SceneManager.LoadScene(SceneManager.GetActiveScene().name);
+            yield break;
+        }
+
         TeleportTo(index);
-        yield return StartCoroutine(screenFader.FadeTo(0f, 0.25f));
+        yield return StartCoroutine(screenFader.FadeTo(0f, TeleportFadeTime));
         busy = false;
     }
 
+    // start the new scene with a black screen and fade back in
+    IEnumerator FadeInAfterRestart()
+    {
+        busy = true;
+        yield return StartCoroutine(screenFader.FadeTo(1f, 0f));
+        yield return StartCoroutine(screenFader.FadeTo(0f, TeleportFadeTime));
+        busy = false;
+    }
+
+    // leave time for the boss explosion before the credits
     IEnumerator VictorySequence()
     {
         busy = true;
@@ -94,6 +117,7 @@ public class GameManager : MonoBehaviour
         }
     }
 
+    // only count one lost life per death
     public void PlayerDied()
     {
         if(state != GameState.Playing) return;
@@ -104,19 +128,25 @@ public class GameManager : MonoBehaviour
         StartCoroutine(DeathSequence());
     }
 
-    // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
     {
+        // Cache starting positions, including inactive enemies, for checkpoint resets.
         enemyHealths = enemies.GetComponentsInChildren<Health>(true);
         for(int i = 0; i < enemyHealths.Length; i++)
         {
             enemyStartZ.Add(enemyHealths[i].transform.position.z);
         }
+
+        if (restarting)
+        {
+            restarting = false;
+            StartCoroutine(FadeInAfterRestart());
+        }
     }
 
-    // Update is called once per frame
     void Update()
     {
+        // save the next checkpoint as soon as the rail reaches it
         if(lastCheckpoint < 2 && rail.position.z >= points[lastCheckpoint + 1].position.z)
         {
             lastCheckpoint++;
@@ -132,13 +162,11 @@ public class GameManager : MonoBehaviour
             else if(!busy) Pause();
         }
 
-        if(paused) return;
-
-        if(busy) return;
+        if (paused || busy) return;
 
         if(Keyboard.current.digit0Key.wasPressedThisFrame)
         {
-            SceneManager.LoadScene(SceneManager.GetActiveScene().name);
+            StartCoroutine(TeleportSequence(0));
         }
         else if(Keyboard.current.digit1Key.wasPressedThisFrame)
         {
@@ -157,11 +185,12 @@ public class GameManager : MonoBehaviour
     // Teleports the player and rail to the specified checkpoint index (0 to 3)
     void TeleportTo(int index)
     {
-        // Teleport the rail and player to the specified checkpoint index
         if(index < 0 || index >= points.Length) return;
         sfx.Stop();
+        // Move the rail to the checkpoint and centre the player on it.
         rail.position = new Vector3(0f, 0f, points[index].position.z);
         player.localPosition = Vector3.zero;
+        // jumping to the boss still leaves checkpoint 2 as the respawn point
         lastCheckpoint = Mathf.Min(index, 2);
 
         // Reset enemies that are ahead of the checkpoint
@@ -173,7 +202,6 @@ public class GameManager : MonoBehaviour
                 enemyHealths[i].gameObject.SetActive(true);
                 enemyHealths[i].ResetHealth();
             }
-
         }
 
         // Old shots must not kill freshly revived enemies or generate extra drops.
@@ -181,7 +209,7 @@ public class GameManager : MonoBehaviour
         ClearTransient<Laser>();
         ClearTransient<Bomb>();
         ClearTransient<Pickup>();
-        FindAnyObjectByType<HUD>().ClearPickup();
+        hud.ClearPickup();
         player.GetComponent<ShipCollision>().ResetImpact();
 
         // Reset the player's weapons
@@ -193,15 +221,10 @@ public class GameManager : MonoBehaviour
     {
         foreach (T item in FindObjectsByType<T>())
         {
+            // disable collisions immediately because Destroy runs later
             item.gameObject.SetActive(false);
             Destroy(item.gameObject);
         }
-    }
-
-    // Respawns the player at the last checkpoint
-    void Respawn()
-    {
-        TeleportTo(lastCheckpoint);
     }
 
     // Called when the boss is defeated
@@ -214,6 +237,7 @@ public class GameManager : MonoBehaviour
         StartCoroutine(VictorySequence());
     }
 
+    // stop the rail and hide the ship while the player is dead
     void SetPlayerActive(bool active)
     {
         SetControlsEnabled(active);
@@ -225,7 +249,7 @@ public class GameManager : MonoBehaviour
     void Pause()
     {
         paused = true;
-        Bgm.SetRadio(true);
+        Bgm.SetRadioMode(true);
         sfx.Pause();
         Time.timeScale = 0f;
         pausePanel.SetActive(true);
@@ -238,7 +262,7 @@ public class GameManager : MonoBehaviour
     public void Resume()
     {
         paused = false;
-        Bgm.SetRadio(false);
+        Bgm.SetRadioMode(false);
         sfx.UnPause();
         Time.timeScale = 1f;
         pausePanel.SetActive(false);

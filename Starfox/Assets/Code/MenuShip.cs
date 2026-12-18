@@ -14,8 +14,10 @@ public class MenuShip : MonoBehaviour
         startPosition = transform.localPosition;
     }
 
+    // spin the ship while it moves up and down
     void Update()
     {
+        // turn around the ship's own Y axis
         transform.Rotate(0f, spinSpeed * Time.deltaTime, 0f);
         // Always offset from the start position, so the ship never drifts away
         float height = Mathf.Sin(Time.time * bobSpeed) * bobHeight;

@@ -17,7 +17,9 @@ public class Laser : MonoBehaviour
     {
         body = GetComponent<Rigidbody>();
         enemyMask = LayerMask.GetMask("Enemy");
+        // use half the collider size in world units for BoxCast
         enemyHitExtents = Vector3.Scale(GetComponent<BoxCollider>().size, transform.lossyScale) * 0.5f;
+        // widen the hit area without extending the laser's reach
         enemyHitExtents += new Vector3(enemyHitPadding, enemyHitPadding, 0f);
         Destroy(gameObject, 0.4f);
     }
@@ -28,6 +30,7 @@ public class Laser : MonoBehaviour
         // Avoids a laser hitting the same target twice
         if (spent) return;
 
+        // check the whole path for this step so fast shots cannot skip thin targets
         float distance = speed * Time.fixedDeltaTime;
         // Keep direct hits and walls authoritative. Only widen near misses against enemies.
         if (body.SweepTest(transform.forward, out RaycastHit hit, distance, QueryTriggerInteraction.Ignore) ||

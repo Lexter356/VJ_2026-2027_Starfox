@@ -14,6 +14,7 @@ public class ShipCollision : MonoBehaviour
     void Awake()
     {
         health = GetComponent<Health>();
+        // start the camera shake whenever the ship takes damage
         health.onHit.AddListener(() => shakeRemaining = ShakeDuration);
         movement = GetComponent<PlayerController>();
         cameraRest = view.localPosition;
@@ -38,6 +39,7 @@ public class ShipCollision : MonoBehaviour
     }
 
 
+    // allow another hit after the cooldown if the ship is still touching the object
     void OnTriggerStay(Collider other)
     {
         // Skips everything while you're invincible or if the other object is a kamikaze
@@ -48,6 +50,7 @@ public class ShipCollision : MonoBehaviour
             // Reflect toward the nearest edge in the flight plane, never along the rail
             Bounds bounds = other.bounds;
             Vector3 offset = transform.position - bounds.center;
+            // compare how far the ship overlaps the obstacle on X and Y
             bool side = bounds.extents.x - Mathf.Abs(offset.x) < bounds.extents.y - Mathf.Abs(offset.y);
             Vector2 direction = side ? Vector2.right * Mathf.Sign(offset.x) : Vector2.up * Mathf.Sign(offset.y);
             movement.SetKnockback(direction * 16f);

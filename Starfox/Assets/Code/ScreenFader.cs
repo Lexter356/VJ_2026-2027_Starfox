@@ -9,6 +9,7 @@ public class ScreenFader : MonoBehaviour
     // Changes the alpha of the image to targetAlpha over duration seconds
     public IEnumerator FadeTo(float targetAlpha, float duration)
     {
+        // start from the current opacity in case another fade was interrupted
         float startAlpha = image.color.a;
         float t = 0.0f;
         Color color;
@@ -16,12 +17,14 @@ public class ScreenFader : MonoBehaviour
         {
             t += Time.deltaTime;
             color = image.color;
+            // use elapsed time to blend from the current opacity to the target
             color.a = Mathf.Lerp(startAlpha, targetAlpha, t / duration);
             image.color = color;
-            // Pauses until next frame
+            // Wait until the next frame before changing the opacity again.
             yield return null;
         }
         color = image.color;
+        // Set the final opacity even for an instant transition (duration = 0).
         color.a = targetAlpha;
         image.color = color;
     }
@@ -29,17 +32,5 @@ public class ScreenFader : MonoBehaviour
     void Awake()
     {
         image = GetComponent<Image>();
-    }
-
-    // Start is called once before the first execution of Update after the MonoBehaviour is created
-    void Start()
-    {
-        
-    }
-
-    // Update is called once per frame
-    void Update()
-    {
-        
     }
 }

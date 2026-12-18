@@ -8,27 +8,26 @@ public class MenuButton : MonoBehaviour, IPointerEnterHandler, IPointerExitHandl
     
     void OnDisable()
     {
-        // Reset the scale when the button is disabled
+        // Clear the hover effect when the menu closes.
         targetScale = 1.0f;
         transform.localScale = Vector3.one;
     }
 
-    // Update is called once per frame
     void Update()
     {
+        // Use unscaled time so the hover animation still runs while paused.
         transform.localScale = Vector3.Lerp(transform.localScale, Vector3.one * targetScale, Time.unscaledDeltaTime * scaleSpeed);
     }
 
+    // make the button 10% bigger on hover
     void IPointerEnterHandler.OnPointerEnter(PointerEventData eventData)
     {
-        // Handle pointer enter event
-        // Increase the scale of the button when the pointer enters
         targetScale = 1.1f;
     }
 
+    // shrink back to normal when the mouse leaves
     void IPointerExitHandler.OnPointerExit(PointerEventData eventData)
     {
-        // Handle pointer exit event
         targetScale = 1.0f;
     }
 }

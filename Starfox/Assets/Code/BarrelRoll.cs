@@ -6,37 +6,39 @@ public class BarrelRoll : MonoBehaviour
     public Transform roll;
     public float duration = 0.4f;
     public float cooldown = 0.6f;
-    public bool isRolling = false;
-    float angle = 0.0f;
-    float nextRollTime = 0.0f;
+    // let Health check if the ship is rolling
+    public bool isRolling;
 
-    // Start is called once before the first execution of Update after the MonoBehaviour is created
-    void Start()
-    {
-        
-    }
+    float angle;
+    float nextRollTime;
 
-    // Update is called once per frame
     void Update()
     {
-        // Check for barrel roll input and initiate the roll if possible
-        if(Keyboard.current.spaceKey.wasPressedThisFrame && Time.time >= nextRollTime && !isRolling)
+        // check if we can start a barrel roll
+        if (!isRolling && Time.time >= nextRollTime && Keyboard.current.spaceKey.wasPressedThisFrame)
         {
             isRolling = true;
+            angle = 0f;
             Sfx.Play(Sound.BarrelRoll);
-            angle = 0.0f;
         }
 
-        // If the player is currently rolling, update the roll angle and apply the rotation
-        if(isRolling)
+        // barrel roll animation
+        if (isRolling)
         {
-            angle += 360.0f / duration * Time.deltaTime;
-            roll.localRotation = Quaternion.Euler(0, 0, angle);
-            if(angle >= 360.0f)
+            // spread one full turn over the roll duration
+            angle += 360f / duration * Time.deltaTime;
+
+            // finish the barrel roll 
+            if (angle >= 360f)
             {
                 isRolling = false;
-                roll.localRotation = Quaternion.identity;
-                nextRollTime = Time.time + cooldown;
+                roll.localRotation = Quaternion.identity; // reset rotation
+                nextRollTime = Time.time + cooldown; // cooldown
+            }
+            else
+            {
+                // rotate the child so the ship can still tilt while rolling
+                roll.localRotation = Quaternion.Euler(0, 0, angle);
             }
         }
     }

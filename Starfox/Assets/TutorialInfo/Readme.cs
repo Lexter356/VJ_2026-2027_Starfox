@@ -1,7 +1,8 @@
-﻿using System;
+using System;
 using UnityEngine;
 using UnityEngine.UIElements;
 
+// store the text and styles for the Inspector
 public class Readme : ScriptableObject
 {
     public StyleSheet commonStyle;
@@ -11,6 +12,7 @@ public class Readme : ScriptableObject
     public string title;
     public Section[] sections;
 
+    // let Unity save each section inside the readme asset
     [Serializable]
     public class Section
     {

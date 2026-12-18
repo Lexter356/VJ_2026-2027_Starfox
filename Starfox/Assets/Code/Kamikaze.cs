@@ -34,6 +34,7 @@ public class Kamikaze : MonoBehaviour
         if (ship != null) player = ship.transform;
     }
 
+    // put the drone back in its idle state after a checkpoint reset
     void OnEnable()
     {
         body.position = startPosition;
@@ -56,6 +57,7 @@ public class Kamikaze : MonoBehaviour
         Vector3 position = body.position;
         float distance = position.z - player.position.z;
         if (distance > activationDistance) return;
+        // disable the drone once it is far behind the player
         if (distance < -15f)
         {
             gameObject.SetActive(false);
@@ -65,12 +67,14 @@ public class Kamikaze : MonoBehaviour
         float dt = Time.fixedDeltaTime;
         if (warningElapsed < warningTime)
         {
+            // switch models and play the warning only once
             if (warningElapsed == 0f)
             {
                 SetModel(activeMesh, activeMaterial);
                 Sfx.Play(Sound.KamikazeWarning);
             }
             warningElapsed += dt;
+            // save the player's X and Y when the warning ends
             if (warningElapsed >= warningTime) lockedLane = player.position;
             return;
         }
@@ -92,6 +96,7 @@ public class Kamikaze : MonoBehaviour
     public void Die()
     {
         if (!gameObject.activeSelf) return;
+        // give larger drones a bigger explosion
         float effectRadius = 2.5f * Mathf.Abs(transform.localScale.x);
         Instantiate(explosionPrefab, body.position, Quaternion.identity).Setup(effectRadius);
         gameObject.SetActive(false);

@@ -24,11 +24,10 @@ public class Boss : MonoBehaviour
     Transform target;
     Health health;
     Vector3 startPosition;
-    GameObject player;
     // Current phase from the health fraction: 1 above 50%, 2 down to 25%, 3 below
     int Phase => health.GetHealthFraction() <= 0.25f ? 3 : health.GetHealthFraction() <= 0.5f ? 2 : 1;
     // Extra offset added to the position during the dash (phase 3)
-    Vector3 dashOffset = Vector3.zero;
+    Vector3 dashOffset;
     public float dashDistance = 30f;
     
     // The core is shielded while any arm is still alive
@@ -80,7 +79,6 @@ public class Boss : MonoBehaviour
             Quaternion rotation = Quaternion.AngleAxis(i * 360f / count + offset, muzzle.forward) * muzzle.rotation * Quaternion.Euler(coneAngle, 0, 0);
             Instantiate(bulletPrefab, muzzle.position, rotation);
         }
-        yield break;
     }
 
     // Spiral attack. Several rings in a row, each rotated a bit more than the last
@@ -94,7 +92,6 @@ public class Boss : MonoBehaviour
             StartCoroutine(Ring(12, wave * 15f, false));
             yield return new WaitForSeconds(0.2f);
         }
-        yield break;
     }
 
     // Forever picks the next attack for the current phase,
@@ -158,6 +155,12 @@ public class Boss : MonoBehaviour
             bodyRenderers[i].material.color = flashColor;
         }
         yield return new WaitForSeconds(0.08f);
+        // Restore the original colours after the hit flash.
+        RestoreColors();
+    }
+
+    void RestoreColors()
+    {
         for(int i = 0; i < bodyRenderers.Length; i++)
         {
             bodyRenderers[i].material.color = originalColors[i];
@@ -199,18 +202,17 @@ public class Boss : MonoBehaviour
 
     void PickMoveTarget()
     {
-        moveTarget = new Vector3 (Random.Range(-moveRange.x, moveRange.x), Random.Range(-moveRange.y, moveRange.y), 0);
-        // Pick again if the point is too close, to avoid tiny moves
-        while(Vector3.Distance(moveTarget, moveOffset) < minMoveDistance)
+        // Pick again if the point is too close, to avoid tiny moves.
+        do
         {
             moveTarget = new Vector3 (Random.Range(-moveRange.x, moveRange.x), Random.Range(-moveRange.y, moveRange.y), 0);
-        }
+        } while (Vector3.Distance(moveTarget, moveOffset) < minMoveDistance);
     }
 
     void Awake()
     {
         startPosition = transform.position;
-        player = GameObject.FindWithTag("Player");
+        GameObject player = GameObject.FindWithTag("Player");
         if(player != null)
         {
             target = player.transform;
@@ -224,6 +226,7 @@ public class Boss : MonoBehaviour
         }
     }
 
+    // reset the fight when the boss appears again at a checkpoint
     void OnEnable()
     {
         transform.position = startPosition;
@@ -234,10 +237,7 @@ public class Boss : MonoBehaviour
         StartCoroutine(AttackLoop());
         // Clean up anything left from an interrupted telegraph or flash
         charge.gameObject.SetActive(false);
-        for(int i = 0; i < bodyRenderers.Length; i++)
-        {
-            bodyRenderers[i].material.color = originalColors[i];
-        }
+        RestoreColors();
         // Revive the arms
         foreach(Health arm in arms)
         {
@@ -248,16 +248,17 @@ public class Boss : MonoBehaviour
         dashOffset = Vector3.zero;
     }
 
-    // Update is called once per frame
     void Update()
     {
         // Shield the core while an arm is alive
         bool shielded = ArmsAlive();
+        // play the sound only when the last turret goes down
         if (health.invulnerable && !shielded) Sfx.Play(Sound.ShieldBreak);
         health.invulnerable = shielded;
         // Move the boss around in a smooth random pattern, but only if the game is running
         if(Time.deltaTime > 0f)
         {
+            // use the same smoothing time in phases 2 and 3
             float smoothTime = Phase >= 2 ? phase2MoveTime : moveTime;
             // Accelerates and brakes smoothly
             moveOffset = Vector3.SmoothDamp(moveOffset, moveTarget, ref moveVelocity, smoothTime);
@@ -275,9 +276,8 @@ public class Boss : MonoBehaviour
 
     public void Die()
     {
-        // Instantiate the explosion prefab at the boss's position with no rotation
+        // Spawn the explosion independently so it survives when the boss is disabled.
         Explosion explosion = Instantiate(explosionPrefab, transform.position, Quaternion.identity);
-        // Set up the explosion
         explosion.Setup(15.0f, Sound.BombExplosion);
         gameObject.SetActive(false);
     }

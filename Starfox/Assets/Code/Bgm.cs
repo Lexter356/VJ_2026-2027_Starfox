@@ -3,30 +3,38 @@ using UnityEngine;
 public static class Bgm
 {
     const float Volume = 0.35f;
+    const float RadioVolume = 0.15f;
     static AudioSource normal, radio;
 
-    public static void SetRadio(bool enabled)
-    {
+    // switch tracks without restarting the song
+    public static void SetRadioMode(bool enabled)
+    {   
+        // init audio sources
         if (!normal)
         {
-            var player = new GameObject("BGM");
-            Object.DontDestroyOnLoad(player);
-            normal = player.AddComponent<AudioSource>();
+            var musicPlayer = new GameObject("BGM");
+            Object.DontDestroyOnLoad(musicPlayer); // keep music playing across scenes
+
+            // normal bgm
+            normal = musicPlayer.AddComponent<AudioSource>();
             normal.clip = Resources.Load<AudioClip>("Hyperdrive");
             normal.loop = true;
             normal.volume = Volume;
             
-            radio = player.AddComponent<AudioSource>();
+            // radiomode bgm
+            radio = musicPlayer.AddComponent<AudioSource>();
             radio.clip = Resources.Load<AudioClip>("Hyperdrive-Radio");
             radio.loop = true;
-            radio.volume = Volume - 0.2f;
+            radio.volume = RadioVolume;
 
-            double start = AudioSettings.dspTime + 0.2;
+            // schedule both tracks on the same audio clock to keep them in sync
+            double start = AudioSettings.dspTime + 0.3; // offset
             normal.PlayScheduled(start);
             radio.PlayScheduled(start);
         }
 
-        normal.mute = enabled;
+        // switcher
+        normal.mute = enabled; 
         radio.mute = !enabled;
     }
 }

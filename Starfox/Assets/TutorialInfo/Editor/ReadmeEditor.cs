@@ -14,6 +14,7 @@ sealed partial class ReadmeEditor : Editor
     static void OnCodeLoaded()
         => EditorApplication.delayCall += SelectReadmeAutomatically;
 
+    // show the readme once per editor session
     static void SelectReadmeAutomatically()
     {
         if (!SessionState.GetBool(k_ShowedReadmeSessionStateName, false))
@@ -60,6 +61,7 @@ sealed partial class ReadmeEditor : Editor
         }
     }
 
+    // build the Inspector from the sections saved in the readme
     public override VisualElement CreateInspectorGUI()
     {
         var readme = (Readme)target;
@@ -96,6 +98,7 @@ sealed partial class ReadmeEditor : Editor
             if (!string.IsNullOrEmpty(section.linkText))
             {
                 var link = ChainWithClass(new Label(section.linkText), "section__link");
+                // open the section's URL when its link is clicked
                 link.RegisterCallback<ClickEvent, string>((_, url) => Application.OpenURL(url), section.url);
                 part.Add(link);
             }

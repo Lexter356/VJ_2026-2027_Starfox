@@ -16,6 +16,7 @@ public class Pickup : MonoBehaviour
     float age;
     float collectedAt = -1f;
 
+    // move the drop from the enemy to its assigned lane
     public void Launch(Transform ship, Vector2 lane)
     {
         player = ship;
@@ -34,6 +35,7 @@ public class Pickup : MonoBehaviour
         // Spin the item slowly so it reads as a collectible
         transform.Rotate(0f, 90f * Time.deltaTime, 0f);
 
+        // shrink the item as it flies towards the ship
         if (collectedAt >= 0f)
         {
             float t = (age - collectedAt) / 0.25f;
@@ -43,21 +45,25 @@ public class Pickup : MonoBehaviour
             return;
         }
 
+        // remove pickups the player has already passed
         if (player.position.z > destination.z + 12f)
         {
             Destroy(gameObject);
             return;
         }
 
+        // wait until the item reaches its lane before allowing collection
         if (!trigger.enabled)
         {
             const float travelTime = 0.4f;
+            // slow down at both ends of the movement
             float progress = Mathf.SmoothStep(0f, 1f, age / travelTime);
             transform.position = Vector3.Lerp(origin, destination, progress);
             if (age >= travelTime) trigger.enabled = true;
         }
     }
 
+    // give the player the reward once and show it on the HUD
     void OnTriggerEnter(Collider other)
     {
         if (collectedAt >= 0f || other.attachedRigidbody == null || other.attachedRigidbody.transform != player) return;
@@ -86,6 +92,7 @@ public class Pickup : MonoBehaviour
 
         FindAnyObjectByType<HUD>().ShowPickup(message, messageColor);
 
+        // attach the particles to the ship so they move with it
         ParticleSystem burst = Instantiate(burstPrefab, transform.position, Quaternion.identity, player);
         var main = burst.main;
         main.startColor = messageColor;

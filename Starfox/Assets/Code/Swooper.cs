@@ -11,9 +11,9 @@ public class Swooper : MonoBehaviour
     public Explosion explosionPrefab;
     Transform target;
     Vector3 startPosition;
-    bool activated = false;
-    float activatedTime = 0f;
-    bool hasFired = false;
+    bool activated;
+    float activatedTime;
+    bool hasFired;
 
     void Awake()
     {
@@ -25,6 +25,7 @@ public class Swooper : MonoBehaviour
         }
     }
 
+    // reset the flight path and allow one more shot after respawning
     void OnEnable()
     {
         transform.position = startPosition;
@@ -38,12 +39,14 @@ public class Swooper : MonoBehaviour
 
         float distance = transform.position.z - target.position.z;
         if (distance > activationDistance) return;
+        // disable the enemy once it falls behind the player
         if (distance < -20f)
         {
             gameObject.SetActive(false);
             return;
         }
 
+        // start the movement timer when the player comes into range
         if (!activated)
         {
             activated = true;
@@ -53,6 +56,7 @@ public class Swooper : MonoBehaviour
         float elapsed = Time.time - activatedTime;
         Vector3 pos = startPosition;
         pos.z -= elapsed * speed;
+        // use sine to weave from side to side while flying forward
         pos.x += Mathf.Sin(elapsed * weaveSpeed) * weaveAmplitude;
         transform.position = pos;
 
@@ -67,9 +71,8 @@ public class Swooper : MonoBehaviour
 
     public void Die()
     {
-        // Instantiate the explosion prefab at the swooper's position with no rotation
+        // Leave the explosion at the impact point and keep the enemy for checkpoint resets.
         Explosion explosion = Instantiate(explosionPrefab, transform.position, Quaternion.identity);
-        // Set up the explosion
         explosion.Setup(3.0f);
         gameObject.SetActive(false);
     }

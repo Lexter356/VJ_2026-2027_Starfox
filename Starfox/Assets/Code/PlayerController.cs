@@ -15,59 +15,39 @@ public class PlayerController : MonoBehaviour
 
     Vector2 knockback;
 
+    // set the push from a collision separately from keyboard input
     public void SetKnockback(Vector2 velocity)
     {
         knockback = velocity;
     }
 
-    // Update is called once per frame
     void Update()
     {
-        int horizontal = 0; 
+        int horizontal = 0;
         int vertical = 0;
+        Keyboard keyboard = Keyboard.current;
 
-        if(Keyboard.current.aKey.isPressed && !Keyboard.current.dKey.isPressed)
-        {
-            horizontal = -1;
-        }
-        else if(Keyboard.current.dKey.isPressed && !Keyboard.current.aKey.isPressed)
-        {
-            horizontal = 1;
-        }
-        else
-        {
-            horizontal = 0;
-        }
+        // Opposite keys cancel each other on the same axis.
+        if (keyboard.aKey.isPressed) horizontal--;
+        if (keyboard.dKey.isPressed) horizontal++;
+        if (keyboard.wKey.isPressed) vertical++;
+        if (keyboard.sKey.isPressed) vertical--;
 
-        if(Keyboard.current.wKey.isPressed && !Keyboard.current.sKey.isPressed)
-        {
-            vertical = 1;
-        }
-        else if(Keyboard.current.sKey.isPressed && !Keyboard.current.wKey.isPressed)
-        {
-            vertical = -1;
-        }
-        else
-        {
-            vertical = 0;
-        }
-
-        // Move the player by speed * Time.deltaTime on the x and y axis
+        // Move in local X and Y. The rail handles forward movement.
         Vector3 pos = transform.localPosition;
         pos += new Vector3(horizontal, vertical, 0) * speed * Time.deltaTime;
+        // Apply the impact velocity and gradually reduce it to zero.
         pos += (Vector3)knockback * Time.deltaTime;
         knockback = Vector2.MoveTowards(knockback, Vector2.zero, 80f * Time.deltaTime);
+        // keep the ship inside the flight area even after a hit
         pos.x = Mathf.Clamp(pos.x, left_range, right_range);
         pos.y = Mathf.Clamp(pos.y, down_range, up_range);
         transform.localPosition = pos;
 
-        float roll = 0.0f;
-        float pitch = 0.0f;
-
         // Tilt the player model based on horizontal and vertical input
-        roll = -horizontal * maxRoll;
-        pitch = -vertical * maxPitch;
-        // Turns three angles into a rotation
+        float roll = -horizontal * maxRoll;
+        float pitch = -vertical * maxPitch;
+        // Convert pitch around X and roll around Z into the target rotation.
         Quaternion target_Rotation = Quaternion.Euler(pitch, 0, roll);
         // Smoothly interpolate between the current rotation and the target rotation
         model.localRotation = Quaternion.Slerp(model.localRotation, target_Rotation, tiltSpeed * Time.deltaTime);
